@@ -1,0 +1,22 @@
+name: splittrip-demo
+services:
+  demo:
+    build:
+      context: .
+      target: demo
+    command: ["node", "docker-start.mjs"]
+    ports:
+      - "127.0.0.1:${SPLITTRIP_DEMO_PORT:-3011}:3000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_DECISIONS_MODEL: ${OPENAI_DECISIONS_MODEL:-gpt-6-luna}
+      OPENAI_RECEIPT_MODEL: ${OPENAI_RECEIPT_MODEL:-gpt-6-luna}
+      SPLITTRIP_DAILY_SCAN_LIMIT: ${SPLITTRIP_DAILY_SCAN_LIMIT:-20}
+      SPLITTRIP_AI_CHAT_URL: ${SPLITTRIP_AI_CHAT_URL:-}
+      SPLITTRIP_AI_API_KEY: ${SPLITTRIP_AI_API_KEY:-}
+      SPLITTRIP_AI_TEXT_MODEL: ${SPLITTRIP_AI_TEXT_MODEL:-}
+      SPLITTRIP_AI_VISION_MODEL: ${SPLITTRIP_AI_VISION_MODEL:-}
+    volumes:
+      - demo-data:/data
+volumes:
+  demo-data:

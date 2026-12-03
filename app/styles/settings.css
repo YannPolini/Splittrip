@@ -1,0 +1,81 @@
+.admin-settings, .admin-registration { display: grid; min-width: 0; gap: 20px; }
+.member-record { display: grid; gap: 10px; }
+.member-record > .settings-actions { justify-content: flex-end; }
+.spin-preview { display: flex; gap: 6px; flex-wrap: wrap; }
+.spin-preview span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--screen-canvas); color: var(--screen-action); font-size: 24px; }
+.log-sheet { display: grid; gap: 22px; color: var(--screen-ink); min-width: 0; }
+.log-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.log-toolbar h2, .log-day h3, .log-event p { margin: 0; }
+.log-toolbar h2 { font-family: Georgia, serif; }
+.log-day { padding: clamp(14px, 3vw, 26px); border: 1px solid var(--screen-line); border-radius: 14px; background: var(--screen-paper); }
+.log-day h3 { font-family: Georgia, serif; font-size: 1.25rem; padding-bottom: 12px; }
+.log-day > ol { margin: 0; padding: 0; list-style: none; }
+.log-event { display: grid; gap: 7px; padding: 16px 0; border-top: 1px solid var(--screen-line); line-height: 1.5; overflow-wrap: anywhere; }
+.log-event:last-child { padding-bottom: 0; }
+.log-byline, .log-affected { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.log-byline { justify-content: space-between; gap: 12px; }
+.log-event time, .log-event small, .log-toolbar small { color: var(--screen-muted); font-size: .85rem; }
+.log-event time { font-variant-numeric: tabular-nums; }
+.log-author, .log-traveler { display: inline-flex; gap: 6px; align-items: center; vertical-align: middle; max-width: 100%; font-weight: 650; }
+.log-traveler { padding: 1px 7px 1px 2px; border-radius: 12px; background: var(--screen-canvas); font-size: .9em; }
+.log-author > span, .log-traveler > span { min-width: 0; overflow-wrap: anywhere; }
+.log-entry-title { font-weight: 600; }
+.log-event a { color: var(--screen-action); text-underline-offset: .16em; }
+.log-receipt { justify-self: start; font-size: .9em; }
+.log-changes { margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--screen-line); display: grid; gap: 6px; list-style: none; }
+.log-affected small { margin-right: 2px; }
+.admin-nav { flex-wrap: wrap; display: flex; gap: 8px; border-bottom: 1px solid var(--screen-line); }
+.admin-nav button { display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px; min-height: 46px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--screen-muted); font: inherit; font-weight: 650; cursor: pointer; }
+.admin-nav button[aria-pressed=true] { border-color: var(--screen-action); color: var(--screen-action); }
+.admin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+.settings-card { display: flex; flex-direction: column; min-width: 0; gap: 16px; padding: clamp(16px, 2.4vw, 26px); background: var(--screen-paper); border: 1px solid var(--screen-line); border-radius: 14px; color: var(--screen-ink); }
+.settings-card h2, .photo-crop h2 { margin: 0; font: bold 26px/1.15 Georgia, serif; letter-spacing: -.5px; }
+.admin-settings p, .photo-crop p { margin: 0; line-height: 1.5; }
+.admin-settings small { display: block; color: var(--screen-muted); font-size: 13px; line-height: 1.45; }
+.admin-settings .settings-error, .photo-crop [role=alert] { color: var(--screen-danger); }
+.settings-field, .settings-link label { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: 14px; font-weight: 600; }
+.settings-field.short { max-width: 150px; }
+.settings-field > input, .settings-link input { width: 100%; min-width: 0; min-height: 45px; background: var(--screen-paper); color: var(--screen-ink); border: 1px solid var(--screen-line); border-radius: 8px; padding: 8px 11px; line-height: 1.35; font-family: inherit; font-weight: 400; font-size: 16px; }
+.settings-field input::placeholder { color: var(--screen-muted); }
+.settings-link { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding-top: 16px; border-top: 1px dashed var(--screen-line); }
+.settings-link label { flex: 1 1 130px; }
+.settings-link small { flex-basis: 100%; }
+.settings-link input { background: var(--screen-canvas); text-overflow: ellipsis; }
+.mode-options { display: flex; gap: 3px; align-self: flex-start; padding: 3px; background: var(--screen-canvas); border: 1px solid var(--screen-line); border-radius: 11px; }
+.mode-options button { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 42px; border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; background: transparent; color: var(--screen-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mode-options button[aria-pressed=true] { color: var(--screen-action); background: var(--screen-paper); border-color: var(--screen-line); }
+.expiry-fields { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.expiry-fields > :first-child { flex: 1 1 150px; }
+.expiry-time { display: flex; align-items: center; gap: 2px; }
+.expiry-time .receipt-select-trigger { min-width: 58px; padding-inline: 8px; gap: 2px; }
+.settings-btn, .settings-actions button { display: inline-flex; justify-content: center; align-items: center; align-self: flex-start; min-height: 44px; padding: 8px 14px; border: 1px solid var(--screen-line); border-radius: 8px; font: inherit; font-size: 14px; font-weight: 650; background: var(--screen-paper); color: var(--screen-ink); cursor: pointer; }
+.settings-link .settings-btn, .settings-record > .settings-btn { align-self: auto; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-btn.primary, .settings-actions .primary { color: var(--screen-onAction); background: var(--screen-action); border-color: var(--screen-action); }
+.settings-btn.danger, .settings-actions .danger { color: var(--screen-danger); }
+.settings-btn:disabled, .settings-actions button:disabled { opacity: .5; cursor: default; }
+.settings-btn:not(.primary):hover:enabled, .settings-actions button:not(.primary):hover:enabled { background: var(--screen-canvas); }
+.settings-record { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--screen-line); }
+.settings-record.heading { border: 0; padding: 0; }
+.settings-record > div { min-width: 0; overflow-wrap: anywhere; }
+.settings-record strong { font-size: 16px; }
+.settings-record small { margin-top: 4px; }
+.directory-person { display: flex; align-items: center; gap: 10px; }
+.record-state { display: inline-flex; padding: 4px 9px; border-radius: 6px; background: var(--screen-canvas); color: var(--screen-muted); font-size: 13px; }
+.restore-confirm { display: grid; gap: 12px; margin-top: 10px; border-left: 3px solid var(--screen-danger); background: var(--screen-canvas); padding: 14px; }
+.photo-crop { position: fixed; inset: 0; width: min(390px, calc(100vw - 28px)); max-height: 90dvh; padding: 22px; margin: auto; overflow: auto; overscroll-behavior: contain; color: var(--screen-ink); background: var(--screen-paper); border: 1px solid var(--screen-line); border-radius: 16px; box-shadow: 0 16px 64px #10271d33; }
+.photo-crop[open] { display: grid; gap: 14px; }
+.photo-crop::backdrop { background: #10251dba; }
+.photo-crop p { font-size: 14px; color: var(--screen-muted); }
+.crop-window { display: block; justify-self: center; width: min(236px, 100%, 42dvh); aspect-ratio: 1; padding: 0; outline-offset: 3px; border: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--screen-line); background: white; cursor: grab; touch-action: none; user-select: none; }
+.crop-window:active { cursor: grabbing; }
+.crop-window canvas { display: block; width: 100%; height: 100%; }
+.crop-zoom { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; font-size: 14px; font-weight: 650; }
+.crop-zoom output { color: var(--screen-muted); font-variant-numeric: tabular-nums; }
+.crop-zoom input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--screen-action); }
+.photo-crop .settings-actions { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .admin-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .admin-nav { gap: 0; }
+  .admin-nav button { flex: 1; justify-content: center; gap: 5px; padding: 10px 4px; font-size: 14px; }
+}

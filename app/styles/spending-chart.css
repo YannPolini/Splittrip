@@ -1,0 +1,28 @@
+.spending-chart-section { margin-bottom: 28px; background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.spending-chart-heading { margin: 0; padding: 20px 22px 0; color: var(--screen-ink); font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.5px; }
+.spending-chart-layout { min-height: 310px; display: grid; grid-template-columns: minmax(260px, .85fr) minmax(300px, 1.15fr); align-items: center; gap: 36px; padding: 28px 42px; }
+.spending-pie-wrap { display: grid; justify-items: center; gap: 11px; }
+.spending-pie { --pie-angle: 0deg; position: relative; width: min(100%, 248px); aspect-ratio: 1; border-radius: 50%; justify-self: center; display: grid; place-items: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.spending-pie.dragging { cursor: grabbing; }
+/* Labels translate around a stationary layer so initials and photos stay upright during a spin. */
+.spending-pie-rotor, .spending-label-layer { position: absolute; inset: 0; pointer-events: none; }
+.spending-pie-rotor { transform: rotate(var(--pie-angle)); }
+.spending-label-layer { container-type: inline-size; }
+.spending-pie[data-spinning] .pie-person-label { pointer-events: none; }
+.spending-ring { display: block; width: 100%; height: 100%; pointer-events: none; }
+.spending-total { position: relative; z-index: 3; width: 55%; container-type: inline-size; text-align: center; pointer-events: none; }
+.pie-person-label { position: absolute; z-index: 2; width: 28px; height: 28px; --angle: calc(var(--slice-angle) + var(--pie-angle)); left: 50%; top: 50%; pointer-events: auto; transform: translate3d(calc(-50% + 39cqi * cos(var(--angle))), calc(-50% + 39cqi * sin(var(--angle))), 0); border: 2px solid currentColor; border-radius: 50%; background: rgba(255, 255, 255, .96); display: grid; place-items: center; padding: 0; color: inherit; cursor: pointer; font-size: 8px; font-weight: 900; box-shadow: 0 3px 10px rgba(17, 38, 34, .2); transition: box-shadow .15s ease; }
+.pie-person-label:hover, .pie-person-label:focus-visible { box-shadow: 0 5px 14px rgba(17, 38, 34, .28); }
+.spending-total small { display: block; color: var(--screen-muted); font-size: 13px; font-weight: 500; }
+.spending-total strong { display: block; margin-top: 3px; color: var(--screen-ink); font-weight: 720; line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.spending-legend { margin: 0; padding: 0; list-style: none; }
+.spending-legend li { min-height: 45px; border-top: 1px solid var(--line); }
+.spending-legend li:first-child { border-top: 0; }
+.spending-person-button { width: 100%; min-height: 44px; border: 0; background: transparent; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0 7px; text-align: left; cursor: pointer; border-radius: 7px; }
+.spending-person-button:hover, .spending-person-button:focus-visible { background: #f2f5f1; }
+.legend-avatar { display: grid; place-items: center; border: 2px solid; border-radius: 50%; }
+.spending-person-button > span { min-width: 0; overflow-wrap: anywhere; }
+.spending-person-button span strong, .spending-person-button span small { display: block; }
+.spending-person-button span strong { font-size: 14px; }
+.spending-person-button span small { margin-top: 2px; color: var(--screen-muted); font-size: 12px; }
+.spending-person-button > strong { font-size: 15px; font-variant-numeric: tabular-nums; }

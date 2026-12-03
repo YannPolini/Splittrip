@@ -1,0 +1,15 @@
+name: splittrip-trial
+services:
+  app:
+    image: registry.example.com/group/splittrip:1.0
+    pull_policy: missing
+    command: ["node", "docker-start.mjs"]
+    restart: unless-stopped
+    ports:
+      - "8789:3000"
+    environment:
+      OPENAI_API_KEY: ""
+    volumes:
+      - trial-data:/data
+volumes:
+  trial-data:

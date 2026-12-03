@@ -1,0 +1,214 @@
+.login-desk {
+  --mail-paper: #fffaf0;
+  --mail-edge: #e8ddbd;
+  --mail-ink: #193d32;
+  --mail-muted: #526055;
+  --mail-field: #fffdf6;
+  --mail-rule: #a9ac97;
+  --mail-red: #a72616;
+  --mail-button-text: #fff9e6;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 6vw, 88px);
+  color: var(--mail-ink);
+  background-color: #244e41;
+  background-image: repeating-linear-gradient(90deg, transparent 0 43px, #e1efc807 43px 45px, transparent 45px 48px),
+    repeating-linear-gradient(0deg, transparent 0 43px, #e1efc807 43px 45px, transparent 45px 48px);
+}
+.login-mail {
+  width: min(1120px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--mail-edge);
+  background: var(--mail-paper);
+  box-shadow: 0 20px 55px #0e281d55, 0 4px 8px #0e281d38;
+}
+.login-print {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  background: #fff6d8;
+  color: #174237;
+}
+.login-print-face {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: #fff0a1;
+  overflow: hidden;
+}
+.login-print-type { position: relative; z-index: 1; padding: clamp(18px, 2.7vw, 40px) clamp(20px, 3.2vw, 48px) 0; }
+.login-wordmark { display: block; width: clamp(128px, 13vw, 174px); height: auto; }
+.login-print-type p {
+  margin: clamp(14px, 2vw, 26px) 0 0;
+  font: bold italic clamp(62px, 7.8vw, 110px)/.86 Georgia, serif;
+  letter-spacing: -.075em;
+}
+.login-coast {
+  min-height: 235px;
+  flex: 1;
+  margin-top: -6px;
+  background: url("/postcards/valencia.jpg") 68% 55% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 13%);
+}
+.login-address {
+  position: relative;
+  display: flex; align-items: center;
+  border-left: 1px dashed var(--mail-rule);
+  padding: 119px clamp(26px, 4vw, 64px) 60px;
+  background: var(--mail-paper);
+}
+.login-address::before {
+  content: ""; height: 6px; position: absolute; inset: 0 0 auto;
+  background: repeating-linear-gradient(125deg,#a73524 0 13px,transparent 13px 25px,#366b6b 25px 38px,transparent 38px 50px);
+}
+.login-postage {
+  position: absolute; right: 24px; top: 24px; width: 76px; height: 62px;
+  pointer-events: none; transform: rotate(7deg);
+}
+.login-postage span {
+  position: absolute; inset: 0; background: #fcf3d9; padding: 7px;
+  mask: radial-gradient(circle 2.1px at 3px 0, transparent 98%, black) 0 0/6px 100%,
+        radial-gradient(circle 2.1px at 3px 100%, transparent 98%, black) 0 0/6px 100%,
+        radial-gradient(circle 2.1px at 0 3px, transparent 98%, black) 0 0/100% 6px,
+        radial-gradient(circle 2.1px at 100% 3px, transparent 98%, black) 0 0/100% 6px;
+  mask-composite: intersect;
+}
+.login-postage span::after { content: ""; display: block; height: 100%; background: url("/postcards/tyrol.jpg") 74% center / cover; border: 1px solid #5b807d; }
+.login-postage i { z-index: 1; position: absolute; right: 76%; bottom: -3px; width: 44px; height: 44px; border: 3px double #65736baa; border-radius: 50%; transform: rotate(-17deg); }
+.login-postage i::before { content: ""; position: absolute; top: 14px; right: 78%; width: 38px; height: 10px; border-block: 1px solid #65736b99; }
+.login-message { width: 100%; }
+.login-message h1 { margin: 0; color: var(--mail-ink); font: bold clamp(36px, 3.65vw, 54px)/1.04 Georgia, serif; letter-spacing: -.055em; }
+.login-message header p { margin: 9px 0 28px; color: var(--mail-muted); font-size: 16px; line-height: 1.45; }
+.login-message form { display: flex; flex-direction: column; }
+.login-message label { margin-bottom: 6px; font-size: 14px; font-weight: 650; }
+.login-message input {
+  width: 100%; min-width: 0; height: 48px; padding: 0 12px;
+  border: 1px solid var(--mail-rule); border-radius: 6px; background: var(--mail-field);
+  color: var(--mail-ink); font: inherit; font-size: 16px;
+}
+.login-message input + label { margin-top: 17px; }
+.login-password { position: relative; }
+.login-password input { padding-right: 64px; }
+.login-password button { position: absolute; right: 2px; top: 2px; height: 44px; min-width: 57px; background: transparent; border: none; color: var(--mail-muted); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.login-message :is(input, button, a):focus-visible { outline: 3px solid var(--mail-ink); outline-offset: 3px; }
+.login-send {
+  width: 100%; min-height: 49px; margin-top: 23px; padding: 10px 17px; border: none; border-radius: 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--mail-red); color: var(--mail-button-text); font: inherit; font-weight: 700; cursor: pointer;
+}
+.signup-signin { text-decoration: none; }
+.login-send span { font-size: 24px; line-height: 1; font-weight: 400; }
+.login-send:hover { filter: brightness(.92); }
+.login-send:active { transform: translateY(1px); }
+.login-send:disabled { opacity: .7; cursor: wait; }
+.login-invite { margin-top: 24px; padding-top: 17px; border-top: 1px dashed var(--mail-rule); display: flex; align-items: center; gap: 9px; color: var(--mail-muted); font-size: 14px; line-height: 1.5; }
+.login-invite svg { flex: none; }
+.login-invite a { color: var(--mail-red); text-decoration: underline; font-weight: 650; }
+.login-error { margin: 12px 0 0; color: var(--mail-red); font-weight: 600; }
+:root[data-theme="dark"] .login-desk { --mail-paper: #25382e; --mail-edge: #596c59; --mail-ink: #fff7dc; --mail-muted: #d3ddc9; --mail-rule: #778775; --mail-field: #1d3028; --mail-red: #ffad95; --mail-button-text: #391b11; background-color: #152e25; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .login-desk { --mail-paper: #25382e; --mail-edge: #596c59; --mail-ink: #fff7dc; --mail-muted: #d3ddc9; --mail-rule: #778775; --mail-field: #1d3028; --mail-red: #ffad95; --mail-button-text: #391b11; background-color: #152e25; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-postage { animation: login-stamp-in 450ms cubic-bezier(.18,.75,.22,1) both; }
+  @keyframes login-stamp-in { from { opacity: 0; transform: translate(3px,-10px) rotate(13deg) scale(1.12); } to { opacity: 1; transform: rotate(7deg); } }
+  .login-send span { transition: transform 160ms ease; }
+  .login-send:hover span, .login-send:focus-visible span { transform: translateX(3px); }
+}
+@media (max-width: 730px) {
+  .login-desk {
+    padding: max(22px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .login-mail {
+    display: block;
+    width: min(100%, 430px);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .login-print {
+    position: relative;
+    z-index: 1;
+    margin-inline: 5px;
+    padding: 7px;
+    transform: rotate(-2deg);
+    box-shadow: 0 2px 3px #10281d30, 0 5px 12px #10281d35;
+  }
+  .login-print-face {
+    display: grid;
+    grid-template-areas: "print";
+    min-height: clamp(182px, 26svh, 245px);
+    isolation: isolate;
+  }
+  .login-print-type, .login-coast { grid-area: print; }
+  .login-print-type { padding: 13px 15px; align-self: start; }
+  .login-wordmark { width: clamp(100px, 30vw, 130px); }
+  .login-print-type p {
+    margin: 8px 0 0;
+    font-size: clamp(42px, 11vw, 54px);
+    line-height: .87;
+    letter-spacing: -.065em;
+  }
+  .login-coast {
+    min-height: 0;
+    height: auto;
+    align-self: stretch;
+    margin: 0;
+    background-position: 64% bottom;
+    mask-image: radial-gradient(ellipse 67% 84% at 19% 10%, transparent 64%, #000 104%);
+  }
+  .login-address {
+    display: block;
+    margin-top: -1px;
+    padding: 31px clamp(17px, 5vw, 27px) 25px;
+    border: 1px solid var(--mail-edge);
+    box-shadow: 0 8px 20px #10281d32;
+  }
+  .login-address::before { inset: auto 0 0; height: 5px; }
+  .login-postage { width: 52px; height: 45px; right: 17px; top: 21px; }
+  .login-postage span { padding: 5px; }
+  .login-postage i { width: 28px; height: 28px; right: 68%; }
+  .login-postage i::before { width: 18px; height: 6px; top: 9px; }
+  .login-message header { padding-right: 74px; }
+  .login-message h1 { font-size: clamp(28px, 7.7vw, 36px); }
+  .login-message header p { margin: 5px 0 18px; }
+  .login-invite { margin-top: 17px; padding-top: 13px; }
+}
+@media (max-width: 730px) and (max-height: 650px) {
+  .login-desk { padding-top: max(12px, env(safe-area-inset-top)); }
+  .login-print-face { min-height: 142px; }
+  .login-print-type { padding: 9px 13px; }
+  .login-print-type p { font-size: 38px; margin-top: 6px; }
+  .login-wordmark { width: 94px; }
+  .login-address { padding-top: 24px; }
+  .login-postage { top: 16px; }
+}
+.login-setup .login-coast { background-image: url("/postcards/tuscany.jpg"); background-position: 63% center; }
+.login-setup .login-address { padding-block: 90px 34px; }
+.login-setup .login-message header p { margin-bottom: 20px; }
+.setup-code { display: grid; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px dashed var(--mail-rule); }
+.setup-code details { color: var(--mail-muted); font-size: 13px; line-height: 1.5; }
+.setup-code summary { width: fit-content; padding-block: 5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.setup-code summary:focus-visible { outline: 3px solid var(--mail-ink); outline-offset: 2px; }
+.setup-code p { margin: 0; overflow-wrap: anywhere; }
+.setup-hint { float: right; color: var(--mail-muted); font-size: 13px; font-weight: 400; }
+.login-setup .login-password + label { margin-top: 15px; }
+@media (max-width: 730px) {
+  .login-setup .login-print-face { min-height: 145px; }
+  .login-setup .login-print-type p { font-size: 39px; }
+  .login-setup .login-address { padding-block: 24px; }
+  .login-setup .login-message header p { margin-bottom: 16px; }
+}
+@media (max-width: 360px) {
+  .login-message header { padding-right: 50px; }
+  .login-message h1 { font-size: 27px; }
+  .login-postage { width: 37px; height: 33px; right: 12px; }
+  .login-postage i { width: 20px; height: 20px; }
+  .login-postage i::before { width: 9px; top: 6px; height: 4px; }
+}

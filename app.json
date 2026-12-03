@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Splittrip",
+    "slug": "splittrip",
+    "icon": "./public/icon-1024.png",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your Splittrip profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "platforms": [
+      "android",
+      "ios",
+      "web"
+    ],
+    "version": "1.0.0"
+  }
+}

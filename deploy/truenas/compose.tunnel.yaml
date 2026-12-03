@@ -1,0 +1,67 @@
+name: splittrip
+
+services:
+  prepare-data:
+    image: registry.example.com/group/splittrip:1.0
+    pull_policy: always
+    user: "0:0"
+    command: ["sh", "-c", "chown -R 1000:1000 /data"]
+    volumes:
+      - /mnt/CHANGE_ME_POOL/apps/splittrip/data:/data
+    restart: "no"
+
+  app:
+    image: registry.example.com/group/splittrip:1.0
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      OPENAI_API_KEY: "" # Optional: receipt scanning and automatic item choices
+      OPENAI_DECISIONS_MODEL: gpt-6-luna
+      SPLITTRIP_AI_CHAT_URL: ""
+      SPLITTRIP_AI_API_KEY: ""
+      SPLITTRIP_AI_TEXT_MODEL: ""
+      SPLITTRIP_AI_VISION_MODEL: ""
+      OPENAI_RECEIPT_MODEL: gpt-6-luna
+      SPLITTRIP_DAILY_SCAN_LIMIT: "20"
+      SPLITTRIP_DB_PATH: /data/splittrip.sqlite
+      SPLITTRIP_SNAPSHOT_DIR: /data/snapshots
+    depends_on:
+      prepare-data:
+        condition: service_completed_successfully
+    volumes:
+      - /mnt/CHANGE_ME_POOL/apps/splittrip/data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - splittrip
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: CHANGE_ME_CLOUDFLARE_TUNNEL_TOKEN
+    depends_on:
+      app:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - splittrip
+
+networks:
+  splittrip:
+    driver: bridge
