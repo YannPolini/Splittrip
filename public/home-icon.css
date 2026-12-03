@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --screen-canvas: #f6f5ee; --screen-paper: #fff; --screen-ink: #172724; --screen-muted: #52635b; --screen-line: #ccd7ce; --screen-action: #9e2319; }
+@media (prefers-color-scheme: dark) {
+  :root { --screen-canvas: #18251f; --screen-paper: #23332c; --screen-ink: #f4f3e8; --screen-muted: #bdccc3; --screen-line: #50665a; --screen-action: #ffab99; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--screen-canvas); color: var(--screen-ink); font-family: system-ui, sans-serif; }
+.home-icon-picker { width: min(100%, 30rem); margin: clamp(24px, 8vh, 80px) auto; padding: 0 20px; }
+.home-icon-back { color: var(--screen-action); display: inline-flex; align-items: center; min-height: 44px; }
+.home-icon-picker h1 { font: bold clamp(28px, 7vw, 40px)/1.1 Georgia, serif; margin: 20px 0; }
+.home-icon-picker nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 24px; }
+.home-icon-picker nav a { display: grid; justify-items: center; gap: 8px; padding: 12px 4px; background: var(--screen-paper); border: 2px solid var(--screen-line); border-radius: 14px; color: var(--screen-ink); text-decoration: none; }
+.home-icon-picker nav a[aria-current] { border-color: var(--screen-action); font-weight: 700; }
+.home-icon-picker img { width: min(100%, 72px); height: auto; border-radius: 22%; }
+.home-icon-picker p { margin: 12px 0; line-height: 1.5; }
+.home-icon-picker p + p { color: var(--screen-muted); font-size: .9rem; }

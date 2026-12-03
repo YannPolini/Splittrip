@@ -57,7 +57,8 @@ function requestHasLogsAccess(request: NextRequest, identity: string) {
 const publicBrandFiles = new Set([
   "/splittrip-wordmark.png", "/splittrip-lockup.png", "/favicon.svg", "/site.webmanifest",
   "/postcards/valencia.jpg", "/postcards/vienna.jpg", "/postcards/tyrol.jpg", "/postcards/tuscany.jpg",
-  "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png",
+  "/apple-touch-icon.png", "/apple-touch-icon-light.png", "/apple-touch-icon-dark.png",
+  "/home-icon.css", "/home-icon/cream", "/home-icon/light", "/home-icon/dark", "/icon-192.png", "/icon-512.png",
 ]);
 
 export async function proxy(request: NextRequest) {

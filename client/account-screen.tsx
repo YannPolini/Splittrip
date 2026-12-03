@@ -69,6 +69,7 @@ export function AccountScreen({ onNavigate, onSignedOut, onAuthError, returnHref
           {identity.profile && <ProfileEditor initial={identity.profile} onSaved={profile => setIdentity(viewer => viewer && { ...viewer, profile })} username={user?.username} onAuthError={onAuthError} />}
           <Panel><Label title>Preferences</Label>
             <AppearancePanel />
+            {Platform.OS === "web" && <a className="ios-home-icon-link" href="/home-icon/cream">Choose Home Screen icon</a>}
             <View style={[s.row, { justifyContent: "space-between", paddingTop: 16, borderTopWidth: 1, borderColor: c.line }]}><Label>Enable shopping lists</Label>
             <Switch accessibilityLabel="Enable shopping lists" disabled={busy} value={identity.showShoppingList}
               onValueChange={async visible => {

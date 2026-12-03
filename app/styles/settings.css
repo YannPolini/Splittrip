@@ -79,3 +79,10 @@
   .admin-nav { gap: 0; }
   .admin-nav button { flex: 1; justify-content: center; gap: 5px; padding: 10px 4px; font-size: 14px; }
 }
+
+.ios-home-icon-link { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    .ios-home-icon-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; color: var(--screen-action); font-weight: 650; }
+  }
+}
