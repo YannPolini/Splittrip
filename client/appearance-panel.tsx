@@ -20,9 +20,9 @@ export function AppearancePanel() {
     catch { setError("Could not save your appearance setting. Try again."); }
     finally { setSaving(false); }
   }
-  return <View style={{ gap: 10 }}>
+  return <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
     <Label>Appearance</Label>
-    <View style={{ flexDirection: "row", padding: 4, gap: 4, backgroundColor: c.canvas, borderRadius: 12, borderWidth: 1, borderColor: c.line }}>
+    <View style={{ flexDirection: "row", flexGrow: 1, flexBasis: 265, maxWidth: 360, padding: 4, gap: 4, backgroundColor: c.canvas, borderRadius: 12, borderWidth: 1, borderColor: c.line }}>
       {(Object.keys(choices) as ThemePreference[]).map(value => {
         const active = preference === value;
         return <Pressable key={value} accessibilityRole="button" accessibilityLabel={choices[value]} aria-pressed={active}

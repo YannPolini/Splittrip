@@ -31,6 +31,6 @@ export function AccountControls({ person, displayName, onDeleted }: { person: st
     {error && <p role="alert">{error}</p>}
     <div className="settings-actions"><button disabled={busy} onClick={() => { setError(""); setAction(null); }}>Cancel</button>
       <button disabled={busy} className={action === "delete" ? "danger" : "primary"} onClick={confirm}>{action === "reset" ? "Generate temporary password" : "Delete account"}</button></div></div>;
-  return <div className="settings-actions"><button onClick={() => setAction("reset")}>Reset password</button>
-    <button className="danger" onClick={() => setAction("delete")}>Delete account</button></div>;
+  return <div className="settings-actions"><button aria-label={`Reset password for ${displayName}`} onClick={() => setAction("reset")}>Reset password</button>
+    <button className="danger" aria-label={`Delete account for ${displayName}`} onClick={() => setAction("delete")}>Delete account</button></div>;
 }

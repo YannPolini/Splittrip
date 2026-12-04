@@ -46,7 +46,7 @@ export function TripReceiptList({ profiles, orderedReceipts, onOpenReceipt, onOp
               if (files.length) onImportFiles(files);
             }} className="receipt-image-input" />
         </label>}
-        <button className="ledger-add" onClick={onAddReceipt} type="button">+ Add receipt</button>
+        <button className="ledger-add" onClick={onAddReceipt} type="button">Add receipt</button>
       </div>
     </div>
     {importRows.map(row => <div className="ledger-row import-row" key={row.id}>
@@ -59,7 +59,7 @@ export function TripReceiptList({ profiles, orderedReceipts, onOpenReceipt, onOp
       {row.state === "failed" && <button className="ledger-more" type="button" aria-label={`Dismiss ${row.name}`}
         onClick={() => onDismissImport(row.id)}>×</button>}
     </div>)}
-    {orderedReceipts.length === 0 && !importRows.length && <p className="ledger-empty">Add your first receipt or import a photo.</p>}
+    {orderedReceipts.length === 0 && !importRows.length && <p className="ledger-empty">{canScan ? "Add your first receipt or import a photo." : "Add your first receipt."}</p>}
     {orderedReceipts.map(receipt => <div className="ledger-row" key={receipt.id}>
       <button className="ledger-open" type="button" onClick={() => onOpenReceipt(receipt.id)}
         onContextMenu={event => { event.preventDefault(); menu(receipt.id, event.clientX, event.clientY); }}

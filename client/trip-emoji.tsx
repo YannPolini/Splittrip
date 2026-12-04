@@ -20,9 +20,9 @@ export function TripEmoji({ trip, onChange }: { trip: Trip; onChange: (emoji?: s
     finally { setSaving(false); }
   }
   return <View style={{ gap: 4 }}>
-    <Pressable {...iconHint(trip.name)} accessibilityRole="button" accessibilityLabel="Change trip emoji" disabled={saving} onPress={() => setOpen(true)}
+    <Pressable {...iconHint("Change trip emoji")} accessibilityRole="button" accessibilityLabel="Change trip emoji" disabled={saving} onPress={() => setOpen(true)}
       style={{ minWidth: 52, minHeight: 52, alignItems: "center", justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "#74948a" }}>
-      {trip.emoji ? <Text style={{ fontSize: 38, lineHeight: 46 }}>{trip.emoji}</Text> : <LineIcon name="plus" color="#fff4ba" size={18} />}
+      {trip.emoji ? <Text style={{ fontSize: 38, lineHeight: 46 }}>{trip.emoji}</Text> : <LineIcon name="face" color="#fff4ba" size={18} />}
     </Pressable>
     {Boolean(error) && <Text accessibilityRole="alert" style={{ maxWidth: 140, color: "#fff4ba" }}>{error}</Text>}
     {open && <ItemEmojiPicker choices={tripEmojis} value={trip.emoji} onChange={save} onClose={() => setOpen(false)} />}

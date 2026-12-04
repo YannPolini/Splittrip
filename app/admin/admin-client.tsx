@@ -8,7 +8,6 @@ import type { RegistrationAdminState } from "@/lib/registration-types";
 import { RegistrationPanel } from "./registration-panel";
 import type { AccountProfile } from "@/lib/account-profile";
 import { Avatar } from "@/client/avatar";
-import { LineIcon } from "@/client/line-icon";
 import { AppShell } from "@/client/app-shell";
 import { Action } from "@/client/ui";
 
@@ -145,7 +144,7 @@ export default function AdminClient({ profile, initialMembers, initialProfiles, 
     <div className="admin-settings">
       <nav className="admin-nav" aria-label="Administration sections">{(["Registration", "Accounts", "Backups", "Activity log"] as const).map(item =>
         <button key={item} type="button" aria-pressed={section === item} onClick={() => { setSection(item); setDirectoryError(""); }}>
-          <LineIcon name={item === "Accounts" ? "accounts" : item === "Backups" ? "backup" : "settings"} color="currentColor" size={17} />{item}
+          {item}
         </button>)}</nav>
       <div hidden={section !== "Registration"}><RegistrationPanel openedAt={openedAt} initial={registration} preview={signInDisabled} /></div>
       <div hidden={section !== "Activity log"}><LogPatternPanel initial={logPattern} /></div>
@@ -156,8 +155,8 @@ export default function AdminClient({ profile, initialMembers, initialProfiles, 
           return <div key={member.username} className="member-record"><div className="settings-record"><div className="directory-person"><Avatar profile={profile} />
             <div><strong>{profile.displayName}</strong><small>@{member.username}</small></div></div>
             <span className="record-state">{member.isAdmin ? "Administrator" : member.disabled ? "Inactive" : "Active"}</span></div>
-            {!member.isAdmin && <AccountControls person={member.person} displayName={profile.displayName}
-              onDeleted={() => setMembers(current => current?.filter(row => row.username !== member.username) ?? null)} />}</div>;
+            {!member.isAdmin && <details className="member-management"><summary aria-label={`Manage ${profile.displayName} (@${member.username})`}>Manage</summary><AccountControls person={member.person} displayName={profile.displayName}
+              onDeleted={() => setMembers(current => current?.filter(row => row.username !== member.username) ?? null)} /></details>}</div>;
         }) : <small>No accounts yet.</small>}</section>}
       {section === "Backups" && <section className="settings-card">
         <div className="settings-record heading"><div><h2>Database snapshots</h2>
@@ -169,9 +168,9 @@ export default function AdminClient({ profile, initialMembers, initialProfiles, 
         {snapshots.map(snapshot => <div key={snapshot.name} className="snapshot-entry">
           <div className="settings-record"><div><strong>{formatDate(snapshot.createdAt)} · {kindLabel[snapshot.kind]}</strong>
             <small>{snapshot.receiptCount} receipts · {snapshot.shoppingItemCount} shopping items · {snapshot.paymentCount} payments · Revision {snapshot.revision}</small>
-            <small>Last change {formatDate(snapshot.lastActivityAt)} · {formatSize(snapshot.size)}</small></div>
-            <div className="settings-actions"><button type="button" disabled={busy} onClick={() => { setSnapshotAction("restore"); setSelected(snapshot); }}>Restore</button>
-              <button type="button" className="danger" disabled={busy} onClick={() => { setSnapshotAction("delete"); setSelected(snapshot); }}>Delete</button></div></div>
+            <small>{snapshot.lastActivityAt ? "Last change " + formatDate(snapshot.lastActivityAt) : "No activity recorded"} · {formatSize(snapshot.size)}</small></div>
+            <div className="settings-actions"><button type="button" disabled={busy} aria-label={`Restore ${snapshot.name}`} onClick={() => { setSnapshotAction("restore"); setSelected(snapshot); }}>Restore</button>
+              <button type="button" className="danger" disabled={busy} aria-label={`Delete ${snapshot.name}`} onClick={() => { setSnapshotAction("delete"); setSelected(snapshot); }}>Delete</button></div></div>
           {selected?.name === snapshot.name && snapshotAction === "delete" && <div className="restore-confirm">
             <p>Permanently delete the {kindLabel[snapshot.kind].toLowerCase()} snapshot from {formatDate(snapshot.createdAt)}?</p>
             <div className="settings-actions"><button disabled={busy} onClick={() => setSelected(null)}>Cancel</button>

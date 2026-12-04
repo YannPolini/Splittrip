@@ -954,6 +954,7 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
     setDeleteConfirmation(null);
   };
 
+  const receiptReturnLabel = homeSection === "receipts" ? "Receipts" : homeSection === "settle" ? "Settle up" : "Trip home";
   if (!hydrated && !start) return <main className="app-shell postcard-shell" aria-busy="true">
     <NavigationHeader trip={trip} profile={viewer?.profile} onTripHome={navigateHome} />
     <section className="workspace travel-content" aria-label="Loading trip" />
@@ -1022,10 +1023,10 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
         {view !== "home" && (
           <header className={view === "receipt" ? "topbar receipt-toolbar" : "topbar"}>
           {view === "receipt" && <nav className="trip-breadcrumb" aria-label="Trip navigation">
-            <button type="button" aria-label={"Back to " + trip.name} onClick={() => openSection(homeSection)}><LineIcon name="back" color="currentColor" size={21} /><span>{trip.name}</span></button>
+            <button type="button" aria-label={`Back to ${receiptReturnLabel} in ${trip.name}`} onClick={() => openSection(homeSection)}><LineIcon name="back" color="currentColor" size={21} /><span>{receiptReturnLabel}</span></button>
           </nav>}
           {view === "person" ? (
-            <div className="receipt-heading">
+            <div className="receipt-heading person-heading">
               <div>
                 <h1>{memberProfile(profiles, selectedPerson).displayName}&apos;s spending</h1>
                 <small>{personItemCount} items · {money(allPeopleShares[selectedPerson])} total</small>
@@ -1080,6 +1081,17 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
               people={people}
             />}
             {homeSection === "home" && <div className="home-sections">
+            <div className="trip-grid">
+              {currentUser ? <PersonalBalance person={currentUser.person} profiles={profiles} summary={summary} onOpen={() => openSection("settle")} />
+                : <aside className="balance-slip" aria-label="Trip total"><h2>Trip total</h2><strong>{money(tripTotal)}</strong>
+                  <button type="button" onClick={() => openSection("settle")}>View settlement</button></aside>}
+              <section className="receipt-ledger recent-receipts"><div className="ledger-heading"><h2>Recent receipts</h2>
+                <button className="text-action" type="button" onClick={() => openSection("receipts")}>All receipts ({receipts.length})</button></div>
+                {orderedReceipts.slice(0, 3).map(receipt => <div key={receipt.id} className="ledger-row">
+                  <button type="button" className="ledger-open" onClick={() => navigateReceipt(receipt.id)}><ReceiptRow receipt={receipt} profiles={profiles} /></button></div>)}
+                {!receipts.length && <button className="ledger-add" type="button" onClick={addReceipt}>+ Add first receipt</button>}
+              </section>
+            </div>
               <SpendingChart profiles={profiles} onSelectPerson={navigatePerson} people={people} shares={allPeopleShares} tripId={trip.id} tripTotal={tripTotal}>
               {summary.unfinished.length > 0 && <p>Balances use {summary.includedCount} of {summary.receiptCount} receipts. <button className="text-action" type="button" onClick={() => openSection("settle")}>See excluded receipts</button></p>}
               <div className="calculation-ledger">
@@ -1100,33 +1112,20 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
               </div>
               </SpendingChart>
             {viewer?.showShoppingList && <ShoppingListCard tripId={trip.id} profiles={profiles} currentPerson={currentUser?.person ?? null} />}
-            <div className="trip-grid">
-              <section className="receipt-ledger recent-receipts"><div className="ledger-heading"><h2>Recent receipts</h2>
-                <button className="text-action" type="button" onClick={() => openSection("receipts")}>All receipts ({receipts.length}) →</button></div>
-                {orderedReceipts.slice(0, 3).map(receipt => <div key={receipt.id} className="ledger-row">
-                  <button type="button" className="ledger-open" onClick={() => navigateReceipt(receipt.id)}><ReceiptRow receipt={receipt} profiles={profiles} /></button></div>)}
-                {!receipts.length && <button className="ledger-add" type="button" onClick={addReceipt}>+ Add first receipt</button>}
-              </section>
-              {currentUser ? <PersonalBalance person={currentUser.person} profiles={profiles} summary={summary} onOpen={() => openSection("settle")} />
-                : <aside className="balance-slip" aria-label="Trip total"><h2>Trip total</h2><strong>{money(tripTotal)}</strong>
-                  <button type="button" onClick={() => openSection("settle")}>View settlement</button></aside>}
-            </div>
             </div>}
           </div>
         ) : view === "person" ? (
           <PersonBreakdown
             onOpenReceipt={navigateReceipt}
             person={selectedPerson}
-            profile={memberProfile(profiles, selectedPerson)}
             receipts={orderedReceipts}
-            totalCents={allPeopleShares[selectedPerson]}
           />
         ) : selected ? (
         <ReceiptEditor
           emojiControl={<button className="receipt-emoji-button" type="button" aria-label={selected.locked ? "Receipt emoji" : "Change receipt emoji"} aria-disabled={Boolean(selected.locked)}
                 data-icon-hint={[selected.merchant || "Untitled receipt", receiptLastChanged(selected)].filter(Boolean).join(" · ")}
                 onClick={() => { if (!selected.locked) setEmojiReceiptId(selected.id); }}>
-                {selected.emoji || <LineIcon name="plus" color="currentColor" size={18} />}
+                {selected.emoji || <LineIcon name="face" color="currentColor" size={18} />}
               </button>}
           profiles={profiles}
           expandedItem={expandedItem}
@@ -1162,7 +1161,7 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
             role="menuitem"
             type="button"
           >
-            <span>{menuReceipt.locked ? "🔓" : "🔒"}</span>
+            <LineIcon name={menuReceipt.locked ? "unlock" : "lock"} color="currentColor" size={17} />
             {menuReceipt.locked ? "Unlock receipt" : "Lock receipt"}
           </button>
           <button
@@ -1179,7 +1178,7 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
             role="menuitem"
             type="button"
           >
-            <span>▣</span> {menuReceipt.image ? "View receipt image" : "Attach receipt image"}
+            <LineIcon name="image" size={17} color="currentColor" /> {menuReceipt.image ? "View receipt image" : "Attach receipt image"}
           </button>
           {menuReceipt.image && (
             <button
@@ -1188,11 +1187,11 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
               role="menuitem"
               type="button"
             >
-              <span>−</span> Remove receipt image
+              <LineIcon name="trash" size={17} color="currentColor" /> Remove receipt image
             </button>
           )}
           <button className="danger" disabled={Boolean(menuReceipt.locked) || receipts.length <= 1} onClick={() => requestReceiptDeletion(menuReceipt.id)} role="menuitem" type="button">
-            <span>×</span> Delete receipt
+            <LineIcon name="trash" size={17} color="currentColor" /> Delete receipt
           </button>
         </div>
       )}
@@ -1214,7 +1213,6 @@ function TripWorkspace({ trip, profiles, onTripEmoji, start }: { start?: TripSta
           >
             <span className="confirmation-icon" aria-hidden="true">×</span>
             <div className="confirmation-copy">
-              <small>{deleteConfirmation.kind === "item" ? "REMOVE ITEM" : deleteConfirmation.kind === "image" ? "REMOVE IMAGE" : "DELETE RECEIPT"}</small>
               <h2 id="delete-confirmation-title">
                 {deleteConfirmation.kind === "item" ? "Remove this item?" : deleteConfirmation.kind === "image" ? "Remove this receipt image?" : "Delete this receipt?"}
               </h2>

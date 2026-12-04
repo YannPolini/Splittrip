@@ -130,9 +130,9 @@ function ShoppingRow({ item, profiles, busy, reducedMotion, entering, onIcon, on
     overflow: "hidden", height: fold.interpolate({ inputRange: [0, 1], outputRange: [0, rowHeight] }),
   } : {}) }}>
     <View onLayout={event => setRowHeight(event.nativeEvent.layout.height)} style={[styles.row, { borderBottomColor: c.line }]}>
-    <Pressable {...iconHint(item.text)} accessibilityRole="button" accessibilityLabel={"Choose icon for " + item.text} disabled={busy}
+    <Pressable {...iconHint("Choose icon for " + item.text)} accessibilityRole="button" accessibilityLabel={"Choose icon for " + item.text} disabled={busy}
       onPress={onIcon} style={styles.iconTarget}>
-      {item.emoji ? <Text style={{ fontSize: 22 }}>{item.emoji}</Text> : <LineIcon name="plus" size={16} color={c.muted} />}
+      {item.emoji ? <Text style={{ fontSize: 22 }}>{item.emoji}</Text> : <LineIcon name="face" size={19} color={c.muted} />}
     </Pressable>
     <Pressable accessibilityRole="checkbox" accessibilityLabel={item.text}
       accessibilityHint={bought ? "Return to shopping list" : "Mark as completed"}
@@ -199,8 +199,8 @@ export function ShoppingListCard({ tripId, profiles, currentPerson }: { tripId: 
   return <Panel style={{ gap: 12, padding: 16 }}>
     <View style={styles.header}><LineIcon name="bag" color={c.action} size={24} /><Label title>Shopping list</Label></View>
     <View style={[styles.composer, { backgroundColor: c.canvas, borderColor: focused ? c.action : c.line }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Choose new item icon" disabled={busy} onPress={() => setChoosing("draft")} style={styles.iconTarget}>
-        {emoji ? <Text style={{ fontSize: 22 }}>{emoji}</Text> : <LineIcon name="plus" size={16} color={c.muted} />}
+      <Pressable {...iconHint("Choose new item icon")} accessibilityRole="button" accessibilityLabel="Choose new item icon" disabled={busy} onPress={() => setChoosing("draft")} style={styles.iconTarget}>
+        {emoji ? <Text style={{ fontSize: 22 }}>{emoji}</Text> : <LineIcon name="face" size={19} color={c.muted} />}
       </Pressable>
       <TextInput nativeID="shopping-item-input" accessibilityLabel="Shopping item" placeholder="Add an item…" placeholderTextColor={c.muted}
         value={text} onChangeText={value => { draftVersion.current++; setText(value); }} maxLength={200} returnKeyType="done" submitBehavior="submit"
@@ -217,7 +217,7 @@ export function ShoppingListCard({ tripId, profiles, currentPerson }: { tripId: 
     {error ? <Label alert>{error}</Label> : null}
     {!items && !adding.length && !error ? <Label muted>Loading items…</Label> : null}
     {items && pending.length === 0 && <View style={styles.emptyList}>
-      <LineIcon name="bag" size={32} color={c.muted} />
+      <LineIcon name={completed.length ? "cartChecked" : "cart"} size={36} strokeWidth={1.6} color={c.muted} />
       <Text style={{ color: c.muted, fontSize: 14, fontWeight: "500", textAlign: "center" }}>
         {completed.length ? "All picked up" : "Your list is empty"}
       </Text>

@@ -22,7 +22,7 @@ export function LogPatternPanel({ initial }: { initial: string }) {
     finally { setBusy(false); }
   }
   return <section className="settings-card"><h2>Activity log shortcut</h2>
-    <p>Spin the trip’s spending chart in this order to open its activity log.</p>
+    <p>Spin the spending chart in the sequence below to open the trip log.</p>
     <div className="settings-field"><span>Spin pattern</span><AppSelect id="log-pattern" ariaLabel="Spin pattern" options={presets} value={choice}
       disabled={busy} onChange={value => { setChoice(value); setStatus(""); }} /></div>
       <div className="spin-preview" aria-live="polite">{[...pattern].map((turn, index) => <span key={index} aria-label={turn === "R" ? "Clockwise" : "Counterclockwise"}>{turn === "R" ? "↻" : "↺"}</span>)}</div>

@@ -14,7 +14,7 @@ import { TripDialog } from "./trip-dialog";
 import { tripCovers, type TripCover, type Trip } from "@/lib/model";
 import { api, errorMessage } from "./api";
 import { AppShell, useDesktopLayout, type Navigate } from "./app-shell";
-import { Action, Field, Label, Panel, s, usePalette } from "./ui";
+import { Action, AddButton, Field, Label, Panel, s, usePalette } from "./ui";
 
 type Entry = Trip & { canDelete: boolean; receiptCount: number; totalCents: number };
 type Traveller = AccountProfile & { username: string };
@@ -78,7 +78,7 @@ export function TripsScreen({ onOpen, tripHref, onNavigate, onLoadError, initial
     setCreating(false); setRemove(null); setConfirmation(""); setError(""); setName(""); setMembers([]);
   }
   return <AppShell fillContent={library?.trips.length === 0} profile={profile} current="trips" title="Your trips" onNavigate={onNavigate}
-    action={library ? <Action onPress={() => { setError(""); setNotice(""); setCover("valencia"); setEmoji(undefined); setCurrency(defaultTripCurrency); setMembers(library.currentPerson ? [library.currentPerson] : []); setCreating(true); }}>+ New trip</Action> : undefined}>
+    action={library ? <AddButton label="New trip" onPress={() => { setError(""); setNotice(""); setCover("valencia"); setEmoji(undefined); setCurrency(defaultTripCurrency); setMembers(library.currentPerson ? [library.currentPerson] : []); setCreating(true); }} /> : undefined}>
     {error && !creating && !remove ? <Label alert>{error}</Label> : null}
     {notice ? <Label>{notice}</Label> : null}
     {!library ? (error ? <Action onPress={() => { setError(""); setReload(reload + 1); }}>Retry</Action> : <Label muted>Loading trips…</Label>) : <>
@@ -89,21 +89,27 @@ export function TripsScreen({ onOpen, tripHref, onNavigate, onLoadError, initial
         <Text style={{ color: c.muted, fontSize: 15, fontWeight: "500" }}>No trips yet</Text>
       </View> : <View nativeID="trip-library-grid" style={Platform.OS === "web" ? undefined : { flexDirection: desktop ? "row" : "column", flexWrap: "wrap", justifyContent: "space-between", rowGap: 20 }}>
         {library.trips.map(trip => {
+          const receiptCountLabel = `${trip.receiptCount} ${trip.receiptCount === 1 ? "receipt" : "receipts"}`;
+          const tripTotal = money(trip.totalCents, trip.currency);
           const tripProfiles = profilesForTrip(trip, library.profiles);
           return <Panel key={trip.id} style={{ width: Platform.OS === "web" ? "100%" : desktop ? "49%" : "100%", padding: 0, gap: 0, overflow: "hidden" }}>
         <Pressable {...(tripHref ? { href: tripHref(trip) } : {})} accessibilityRole={tripHref ? "link" : "button"}
-          accessibilityLabel={`Open ${trip.name}`} onPress={tripHref ? undefined : () => onOpen(trip, tripProfiles)}
+          accessibilityLabel={`Open ${trip.name}, ${receiptCountLabel}, ${tripTotal}`} onPress={tripHref ? undefined : () => onOpen(trip, tripProfiles)}
           style={({ pressed }) => ({ opacity: pressed ? .8 : 1 })}>
           <TripArt trip={trip} />
-          <View {...(Platform.OS === "web" ? { dataSet: { tripCardCaption: "" } } : {})} style={{ padding: 16, paddingBottom: 8 }}>
+          <View {...(Platform.OS === "web" ? { dataSet: { tripCardCaption: "" } } : {})} style={{ padding: 16, paddingBottom: 12 }}>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} {...iconHint(trip.name)}
               style={{ fontFamily: displayFace, fontSize: Platform.OS === "web" ? undefined : desktop ? 32 : 28, fontStyle: "italic", fontWeight: "700", color: c.ink }}>
               {trip.emoji ? trip.emoji + " " : ""}{trip.name}
             </Text>
+            <View style={[s.row, { marginTop: 6 }]}>
+              <Text style={{ color: c.muted, flex: 1 }}>{receiptCountLabel}</Text>
+              <Text style={{ color: c.ink, fontSize: 17, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{tripTotal}</Text>
+            </View>
           </View>
         </Pressable>
-        <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 8, flexGrow: 1 }}>
-        <View pointerEvents="box-none" style={[s.row, { columnGap: 12, rowGap: 4 }]}>{trip.members.map(person => {
+        <View style={[s.bar, { marginHorizontal: 16, marginTop: "auto", marginBottom: 0, paddingVertical: 6, borderTopWidth: 1, borderColor: c.line, gap: 8 }]}>
+        <View pointerEvents="box-none" style={[s.row, { flex: 1, columnGap: 12, rowGap: 4 }]}>{trip.members.map(person => {
           const account = Object.hasOwn(tripProfiles, person) ? tripProfiles[person] : undefined;
           const profile = account ?? { displayName: person, photo: null };
           return <Pressable key={person} pointerEvents={account ? "auto" : "none"} disabled={!account} accessibilityRole={account ? "button" : undefined}
@@ -113,13 +119,10 @@ export function TripsScreen({ onOpen, tripHref, onNavigate, onLoadError, initial
             <Avatar profile={profile} size={32} /><Text style={{ color: c.ink, fontSize: 15, flexShrink: 1 }}>{profile.displayName}</Text>
           </Pressable>;
         })}</View>
-        <View style={[s.bar, { borderTopWidth: 1, borderColor: c.line, minHeight: 46, gap: 8, marginTop: "auto", marginBottom: 0 }]}>
-          <Text style={{ color: c.muted, flex: 1 }}>{trip.receiptCount} {trip.receiptCount === 1 ? "receipt" : "receipts"}</Text>
-          <Text style={{ color: c.ink, fontWeight: "700", fontVariant: ["tabular-nums"] }}>{money(trip.totalCents, trip.currency)}</Text>
           {trip.canDelete && <Pressable accessibilityRole="button" accessibilityLabel={`Delete ${trip.name}`}
             onPress={() => { setError(""); setNotice(""); setRemove(trip); }}
             style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><LineIcon name="trash" color={c.danger} /></Pressable>}
-        </View></View>
+        </View>
       </Panel>;
         })}</View>}
       {traveller && <TripDialog title={traveller.displayName} onClose={() => setTraveller(null)}>
@@ -140,7 +143,7 @@ export function TripsScreen({ onOpen, tripHref, onNavigate, onLoadError, initial
               onPress={() => setPickingEmoji(true)} style={{ width: 52, height: 46, borderWidth: 1, borderColor: c.line,
                 borderRadius: 10, alignItems: "center", justifyContent: "center" }}>
               {emoji ? <Text style={{ fontSize: 26 }}>{emoji}</Text> : emoji === null
-                ? <Text style={{ color: c.muted, fontSize: 22 }}>∅</Text> : <LineIcon name="plus" color={c.muted} size={18} />}
+                ? <Text style={{ color: c.muted, fontSize: 22 }}>∅</Text> : <LineIcon name="face" color={c.muted} size={18} />}
             </Pressable>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}><Field label="Trip name" value={name} onChangeText={setName}

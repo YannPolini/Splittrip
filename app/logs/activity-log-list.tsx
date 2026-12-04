@@ -89,9 +89,8 @@ export function ActivityLogList({ entries: initialEntries, people, profiles, vie
               <time dateTime={entry.createdAt}>{time.format(new Date(entry.createdAt))}</time></div>
             {heading && <div className="log-entry-title">Updated {receiptLink ? <a href={receiptLink}>{heading}</a> : heading}</div>}
             {heading ? <ul className="log-changes">{lines.map((parts, i) => <li key={i}><Parts parts={parts} profiles={profiles} /></li>)}</ul> :
-              <div><Parts parts={lines[0]} profiles={profiles} /></div>}
+              receiptLink ? <a className="log-receipt" href={receiptLink}><Parts parts={lines[0]} profiles={profiles} /></a> : <div><Parts parts={lines[0]} profiles={profiles} /></div>}
             {!!others.length && <div className="log-affected"><small>Affected</small>{others.map(name => <Traveler key={name} person={name} profiles={profiles} />)}</div>}
-            {!heading && receiptLink && <a className="log-receipt" href={receiptLink}>View receipt</a>}
           </li>;
         })}</ol></section>) : <p>{person === "all" ? "The first trip edit will appear here." : "No changes from this traveler yet."}</p>}
     </div>

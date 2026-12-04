@@ -70,8 +70,8 @@ export function AccountScreen({ onNavigate, onSignedOut, onAuthError, returnHref
           <Panel><Label title>Preferences</Label>
             <AppearancePanel />
             {Platform.OS === "web" && <a className="ios-home-icon-link" href="/home-icon/cream">Choose Home Screen icon</a>}
-            <View style={[s.row, { justifyContent: "space-between", paddingTop: 16, borderTopWidth: 1, borderColor: c.line }]}><Label>Enable shopping lists</Label>
-            <Switch accessibilityLabel="Enable shopping lists" disabled={busy} value={identity.showShoppingList}
+            <View style={[s.row, { justifyContent: "space-between", paddingTop: 16, borderTopWidth: 1, borderColor: c.line }]}><Label>Shopping lists</Label>
+            <Switch accessibilityLabel="Shopping lists" disabled={busy} value={identity.showShoppingList}
               onValueChange={async visible => {
                 setBusy(true); setError("");
                 try { await saveShoppingPreference(identity, visible); setIdentity(viewer => viewer && { ...viewer, showShoppingList: visible }); }
@@ -93,8 +93,8 @@ export function AccountScreen({ onNavigate, onSignedOut, onAuthError, returnHref
               <View style={s.row}><Action quiet disabled={busy || local} onPress={signOut}>Sign out</Action></View>
             </View>
           </Panel>
-          {(local || user?.isAdmin) && <Panel><View style={[s.row, { justifyContent: "space-between" }]}><Label title>Administration</Label><Action quiet href={Platform.OS === "web" ? "/admin" : undefined}
-              onPress={Platform.OS === "web" ? undefined : openAdmin}>{Platform.OS === "web" ? "Open administration" : "Open administration in browser"}</Action></View></Panel>
+          {(local || user?.isAdmin) && <View style={s.row}><Action quiet href={Platform.OS === "web" ? "/admin" : undefined}
+              onPress={Platform.OS === "web" ? undefined : openAdmin}>{Platform.OS === "web" ? "Administration" : "Administration in browser"}</Action></View>
           }
       </View>}
   </AppShell>;

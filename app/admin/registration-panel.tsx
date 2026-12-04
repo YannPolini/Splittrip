@@ -122,9 +122,9 @@ export function RegistrationPanel({ initial, preview, openedAt }: { initial: Reg
         {state.invitations.map(invite => {
           const ended = invite.revoked ? "Revoked" : invite.expiresAt <= now ? "Expired" : invite.used >= invite.maxUses ? "Fully used" : "";
           return <div className="settings-record" key={invite.id}><div>
-            <strong>{invite.label}</strong><small>{invite.used} of {invite.maxUses} used · <time dateTime={new Date(invite.expiresAt).toISOString()}>{ready ? new Date(invite.expiresAt).toLocaleString() : new Date(invite.expiresAt).toISOString().slice(0, 10)}</time></small>
+            <strong>{invite.label}</strong><small>{invite.used} of {invite.maxUses} used · Expires <time dateTime={new Date(invite.expiresAt).toISOString()}>{ready ? new Date(invite.expiresAt).toLocaleString() : new Date(invite.expiresAt).toISOString().slice(0, 10)}</time></small>
           </div>{ended ? <span className="record-state">{ended}</span> : <button type="button" className="settings-btn danger"
-            disabled={busy} onClick={() => update("DELETE", { id: invite.id })}>Revoke invitation</button>}</div>;
+            aria-label={`Revoke invitation: ${invite.label}`} disabled={busy} onClick={() => update("DELETE", { id: invite.id })}>Revoke invitation</button>}</div>;
         })}
       </section>
   </div>;

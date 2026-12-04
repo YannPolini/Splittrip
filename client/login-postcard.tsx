@@ -11,10 +11,10 @@ export function PasswordInput({ id, value, onChange, newPassword = false, label 
     autoComplete={newPassword ? "new-password" : "current-password"} value={value} onChange={event => onChange(event.target.value)}
     minLength={newPassword ? 8 : undefined} required maxLength={128} />
     <button type="button" aria-label={(visible ? "Hide " : "Show ") + label} aria-controls={id}
-      onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button></div>;
+      onClick={() => setVisible(!visible)}><LineIcon name={visible ? "eyeOff" : "eye"} size={20} color="currentColor" /></button></div>;
 }
 
-type PostcardProps = { title: string; description: string; countryside?: boolean; children: ReactNode };
+type PostcardProps = { title: string; description?: string; countryside?: boolean; children: ReactNode };
 export function AuthPostcard({ title, description, countryside, children }: PostcardProps) {
   return <main className={countryside ? "login-desk login-setup" : "login-desk"}>
     <div className="login-mail">
@@ -31,7 +31,7 @@ export function AuthPostcard({ title, description, countryside, children }: Post
         <div className="login-postage" aria-hidden="true"><i /><span /></div>
         <div className="login-message">
           <header><h1 id="login-title">{title}</h1>
-            <p>{description}</p></header>
+            {description && <p>{description}</p>}</header>
           {children}
         </div>
       </section>
@@ -40,8 +40,8 @@ export function AuthPostcard({ title, description, countryside, children }: Post
 }
 
 export function LoginPostcard({ name, password, setName, setPassword, busy, error, submit, registration, setup }: LoginProps) {
-  return <AuthPostcard countryside={!!setup} title={setup ? "Set up Splittrip." : "Welcome back."}
-    description={setup ? "Create your administrator account to start inviting travelers." : "Sign in to your trips."}>
+  return <AuthPostcard countryside={!!setup} title={setup ? "Set up Splittrip" : "Sign in"}
+    description={setup ? "Create your administrator account to start inviting travelers." : undefined}>
     <form onSubmit={event => { event.preventDefault(); void submit(); }}>
       {setup && <div className="setup-code">
         <label htmlFor="host-code">Host setup code</label>
@@ -59,11 +59,11 @@ export function LoginPostcard({ name, password, setName, setPassword, busy, erro
         <PasswordInput id="confirm-password" value={setup.confirmation} onChange={setup.setConfirmation} newPassword label="password confirmation" /></>}
       {error && <p role="alert" className="login-error">{error}</p>}
       <button type="submit" className="login-send" disabled={busy}>{setup ? (busy ? "Creating account…" : "Create administrator account") : (busy ? "Signing in…" : "Sign in")}
-        <span aria-hidden="true">→</span></button>
+        </button>
     </form>
     {!setup && registration && <div className="login-invite"><LineIcon name="accounts" size={18} color="currentColor" />
       {registration.full ? <span>Registration is full.</span> : registration.mode === "open" ?
-      <span>New here? <a href="/register">Create an account</a></span> :
-      <span>New here? Ask the host for an invitation link.</span>}</div>}
+      <a href="/register">Create an account</a> :
+      <span>Ask the host for an invitation to join.</span>}</div>}
   </AuthPostcard>;
 }

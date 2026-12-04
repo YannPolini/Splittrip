@@ -29,7 +29,7 @@ export function TripPostcard({ trip, portraits, icon }: { trip: Trip; portraits?
   const web = Platform.OS === "web";
   return <View nativeID="trip-postcard" style={{ flexDirection: web ? undefined : narrow ? "column-reverse" : "row", alignItems: "stretch", borderRadius: 16, overflow: "hidden", backgroundColor: "#173e35" }}>
     <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, minHeight: web ? undefined : narrow ? 92 : compact ? 130 : 206, padding: web ? undefined : compact ? 14 : 28, justifyContent: "center", gap: 8 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: web ? undefined : compact ? 8 : 12 }}>{icon}<Text accessibilityRole="header" aria-level={1} numberOfLines={1}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: web ? undefined : compact ? 8 : 12 }}>{icon}<Text accessibilityRole="header" aria-level={1}
         accessibilityLabel={trip.name} style={{ color: "#fff8df", fontFamily: displayFace, fontStyle: "italic", fontWeight: "700", minWidth: 0,
         flexShrink: 1, fontSize: web ? undefined : narrow ? 30 : compact ? 32 : 48, letterSpacing: -1 }}>{trip.name}</Text></View>
       <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>{portraits}

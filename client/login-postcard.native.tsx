@@ -7,7 +7,7 @@ import { displayFace } from "./postcards";
 import { postcardSources } from "./postcard-sources";
 import { Action, Field, Label, usePalette, useResolvedTheme } from "./ui";
 
-type PostcardProps = { title: string; description: string; countryside?: boolean; children: ReactNode };
+type PostcardProps = { title: string; description?: string; countryside?: boolean; children: ReactNode };
 export function AuthPostcard({ title, description, countryside, children }: PostcardProps) {
   const c = usePalette();
   const dark = useResolvedTheme() === "dark";
@@ -39,7 +39,7 @@ export function AuthPostcard({ title, description, countryside, children }: Post
           <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 6 }}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text accessibilityRole="header" style={{ color: c.ink, fontFamily: displayFace, fontSize: width <= 360 ? 26 : 32, fontWeight: "bold", letterSpacing: -1 }}>{title}</Text>
-              <Label muted>{description}</Label>
+              {description && <Label muted>{description}</Label>}
             </View>
             <View accessible={false} aria-hidden style={styles.stamp}>
               <Image accessible={false} source={postcardSources.tyrol} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
@@ -58,8 +58,8 @@ export function AuthPostcard({ title, description, countryside, children }: Post
 }
 
 export function LoginPostcard({ name, password, setName, setPassword, busy, error, submit, registration, onRegister, setup }: LoginProps) {
-  return <AuthPostcard countryside={!!setup} title={setup ? "Set up Splittrip." : "Welcome back."}
-    description={setup ? "Create your administrator account to start inviting travelers." : "Sign in to your trips."}>
+  return <AuthPostcard countryside={!!setup} title={setup ? "Set up Splittrip" : "Sign in"}
+    description={setup ? "Create your administrator account to start inviting travelers." : undefined}>
     {setup && <><Field label="Host setup code" secret autoComplete="off" value={setup.code} onChangeText={setup.setCode} />
       <Label muted>Use the host’s SPLITTRIP_INITIAL_PASSWORD setting.</Label></>}
     <Field label={setup ? "Admin username" : "Username"} value={name} onChangeText={setName} autoComplete="username" autoCapitalize="none" autoCorrect={false} maxLength={40} />
@@ -69,7 +69,7 @@ export function LoginPostcard({ name, password, setName, setPassword, busy, erro
     {error ? <Label alert>{error}</Label> : null}
     <Action disabled={busy || !name.trim() || !password || (!!setup && (!setup.code || password.length < 8 || !setup.confirmation))} onPress={submit}>{setup ? (busy ? "Creating account…" : "Create administrator account") : (busy ? "Signing in…" : "Sign in")}</Action>
     {!setup && registration && (registration.full ? <Label muted>Registration is full.</Label> : registration.mode === "open" ?
-      <Action quiet onPress={onRegister}>Create an account</Action> : <Label muted>New here? Ask the host for an invitation link.</Label>)}
+      <Action quiet onPress={onRegister}>Create an account</Action> : <Label muted>Ask the host for an invitation to join.</Label>)}
   </AuthPostcard>;
 }
 

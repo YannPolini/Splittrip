@@ -26,8 +26,8 @@ export function useRegistration({ token, checking, unavailable }: RegistrationPr
     } catch (caught) { setError(errorMessage(caught)); }
     finally { setBusy(false); }
   }
-  const title = createdAs ? "Your account is ready." : "Create an account.";
-  const description = createdAs ? `Sign in as ${createdAs} to get started.` : unavailable ?? "Your display name appears on trips. Use your username to sign in.";
+  const title = createdAs ? "Your account is ready." : "Create an account";
+  const description = createdAs ? `Sign in as ${createdAs} to get started.` : unavailable ?? "Travel companions see your display name. Sign in with your username.";
   return { person, setPerson, username, setUsername, password, setPassword, confirmation, setConfirmation,
     error, createdAs, busy, submit, title, description };
 }

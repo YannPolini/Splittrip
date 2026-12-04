@@ -4,7 +4,7 @@ import { useRegistration, type RegistrationProps } from "./use-registration";
 export function RegisterScreen(props: RegistrationProps) {
   const form = useRegistration(props);
   return <AuthPostcard countryside title={form.title} description={form.description}>
-    {form.createdAs ? <a className="login-send signup-signin" href="/login">Sign in<span aria-hidden="true">→</span></a> : <>
+    {form.createdAs ? <a className="login-send signup-signin" href="/login">Sign in</a> : <>
       {!props.unavailable && <form onSubmit={event => { event.preventDefault(); void form.submit(); }} aria-busy={props.checking || form.busy}>
         <label htmlFor="signup-person">Display name</label>
         <input id="signup-person" name="name" autoComplete="name" required maxLength={60}
@@ -18,7 +18,7 @@ export function RegisterScreen(props: RegistrationProps) {
         <PasswordInput id="signup-confirm" value={form.confirmation} onChange={form.setConfirmation} newPassword label="password confirmation" />
         {form.error && <p role="alert" className="login-error">{form.error}</p>}
         <button className="login-send" type="submit" disabled={props.checking || form.busy}>{form.busy ? "Creating account…" : "Create account"}
-          <span aria-hidden="true">→</span></button>
+          </button>
       </form>}
       <div className="login-invite"><span>Already have an account? <a href="/login">Sign in</a></span></div>
     </>}

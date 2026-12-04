@@ -6,7 +6,7 @@ import { allocateCents, allocationStatus } from "@/lib/allocations";
 import { useTripMoney } from "@/client/trip-currency";
 import { type Item, type Person, type Receipt, type SplitMode } from "@/lib/model";
 import { ReceiptShares, ReceiptTotal } from "./receipt-shares";
-import { Action, Field, Label, Panel, s, usePalette } from "./ui";
+import { Action, AddButton, Field, Label, Panel, s, usePalette } from "./ui";
 import { NumberField } from "./number-field";
 import { ItemEmojiPicker } from "./item-emoji-picker";
 import { LineIcon } from "./line-icon";
@@ -37,7 +37,6 @@ export type ReceiptEditorProps = {
 };
 
 const halfField = { flex: 1, minWidth: 0, gap: 6 };
-const numericColumn = { flex: 1, minWidth: 94 };
 
 function TextButton({ children, onPress, expanded, danger, disabled }: {
   children: string; onPress: () => void; expanded?: boolean; danger?: boolean; disabled?: boolean;
@@ -106,11 +105,11 @@ function ItemRow({ item, controls, people }: ItemProps) {
     ? item.included.length + " travelers" : item.included.map(person => memberProfile(controls.profiles, person).displayName).join(" and ");
   const split = !participants ? "Choose travelers" : item.mode === "equal" ? "Split equally · " + participants
     : (item.mode === "units" ? "By quantity" : "By percentage") + " · " + participants;
-  return <View nativeID={`receipt-item-${item.id}`} style={{ borderWidth: 1, borderColor: expanded ? c.action : c.line, borderRadius: 10, paddingHorizontal: 14, backgroundColor: expanded ? c.paper : c.canvas }}>
+  return <View nativeID={`receipt-item-${item.id}`} style={{ borderTopWidth: 1, borderColor: expanded ? c.action : c.line }}>
     <View style={[s.row, { flexWrap: "nowrap", gap: 8 }]}>
     <Pressable {...iconHint(title)} accessibilityRole="button" accessibilityLabel={`Choose icon for ${title}`} disabled={locked}
-      onPress={() => setChoosingEmoji(true)} style={{ width: 40, height: 44, alignItems: "center", justifyContent: "center" }}>
-      {item.emoji ? <Text style={{ fontSize: 26 }}>{item.emoji}</Text> : <LineIcon name="plus" color={c.muted} size={16} />}
+      onPress={() => setChoosingEmoji(true)} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+      {item.emoji ? <Text style={{ fontSize: 26 }}>{item.emoji}</Text> : <LineIcon name="face" color={c.muted} size={18} />}
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }} accessibilityLabel={`${title}, ${money(item.totalCents)}`}
       onPress={() => controls.onSetExpandedItem(expanded ? null : item.id)}
@@ -121,20 +120,22 @@ function ItemRow({ item, controls, people }: ItemProps) {
       </View>
       <View style={{ alignItems: "flex-end", gap: 2 }}>
         <Text style={{ fontSize: 16, fontWeight: "700", color: c.ink }}>{money(item.totalCents)}</Text>
-        {item.quantity !== 1 && <Text style={{ fontSize: 13, color: c.muted }}>{item.quantity} × {money(item.unitCents)}</Text>}
+        {!expanded && item.quantity !== 1 && <Text style={{ fontSize: 13, color: c.muted }}>{item.quantity} × {money(item.unitCents)}</Text>}
       </View>
       <LineIcon name={expanded ? "down" : "next"} color={c.muted} size={16} />
     </Pressable>
     </View>
     {choosingEmoji && !locked && <ItemEmojiPicker value={item.emoji ?? undefined} onChange={emoji => update({ emoji: emoji ?? null })} onClose={() => setChoosingEmoji(false)} />}
     {expanded && <View style={{ gap: 12, paddingBottom: 16 }}>
-      <View style={s.row}>
-        <View style={{ flexGrow: 3, flexShrink: 1, flexBasis: 240, minWidth: 0 }}><Field label="Item name" placeholder="e.g. Train ticket" editable={!locked}
+      <View style={[s.row, { alignItems: "flex-end" }]}>
+        <View style={{ flexGrow: 3, flexShrink: 1, flexBasis: 210, minWidth: 0 }}><Field label="Item name" placeholder="e.g. Train ticket" editable={!locked}
           value={oldPlaceholder ? "" : item.english} onChangeText={english => update(oldPlaceholder ? { english, original: "" } : { english })} /></View>
-        <View style={numericColumn}><NumberField label="Quantity" integer min={1} value={item.quantity} disabled={locked}
-          onChange={quantity => controls.onUpdateItemQuantity(item, quantity)} /></View>
-        <View style={numericColumn}><NumberField label={`Unit price (${currency})`} cents value={item.unitCents} disabled={locked}
-          onChange={unitCents => update({ unitCents, totalCents: Math.round(item.quantity * unitCents) })} /></View>
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, flexGrow: 1, flexShrink: 1, flexBasis: 240, minWidth: 0 }}>
+          <View style={{ flex: 1, minWidth: 0 }}><NumberField label="Quantity" integer min={1} value={item.quantity} disabled={locked}
+            onChange={quantity => controls.onUpdateItemQuantity(item, quantity)} /></View>
+          <View style={{ flex: 1.4, minWidth: 0 }}><NumberField label={`Unit price (${currency})`} cents value={item.unitCents} disabled={locked}
+            onChange={unitCents => update({ unitCents, totalCents: Math.round(item.quantity * unitCents) })} /></View>
+        </View>
       </View>
       <View style={s.row}>
         {(["split", "details"] as const).map(key => {
@@ -150,7 +151,7 @@ function ItemRow({ item, controls, people }: ItemProps) {
         })}
         <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${title}`} disabled={locked}
           onPress={() => controls.onRequestItemRemoval(item.id)}
-          style={{ marginStart: "auto", width: 40, height: 42, alignItems: "center", justifyContent: "center", opacity: locked ? .4 : 1 }}>
+          style={{ marginStart: "auto", width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: locked ? .4 : 1 }}>
           <LineIcon name="trash" color={c.danger} size={19} />
         </Pressable>
         <Action quiet onPress={() => controls.onSetExpandedItem(null)}>Done</Action>
@@ -194,8 +195,8 @@ export function ReceiptEditorView({ controls, dateField, payerField }: {
     <View style={{ flexDirection: wide ? "row" : "column", gap: 16 }}>
     <View style={{ flex: wide ? 2 : undefined, minWidth: 0 }}><Panel style={panelStyle}>
       <View style={[s.row, { justifyContent: "space-between" }]}><Label title>Items</Label>
-        <Action disabled={receipt.locked} onPress={controls.onAddItem}>Add item</Action></View>
-      {active.length ? <View style={{ gap: 10 }}>{active.map(item => <ItemRow key={item.id} item={item} controls={controls} people={people} />)}</View>
+        <AddButton label="Add item" disabled={receipt.locked} onPress={controls.onAddItem} /></View>
+      {active.length ? <View>{active.map(item => <ItemRow key={item.id} item={item} controls={controls} people={people} />)}</View>
         : <Label muted>No items yet.</Label>}
       {deleted.length > 0 && <TextButton expanded={showDeleted} onPress={() => setShowDeleted(!showDeleted)}>
         {`${showDeleted ? "Hide" : "Show"} removed items (${deleted.length})`}</TextButton>}

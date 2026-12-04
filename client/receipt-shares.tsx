@@ -7,24 +7,24 @@ import { Avatar } from "./avatar";
 import { ReceiptPaper, paperInk } from "./receipt-paper";
 import { usePalette } from "./ui";
 
-function balanceStatus(receipt: Receipt, money: (cents: number) => string) {
-  const items = receipt.items.filter(item => !item.deleted);
-  const remaining = receipt.totalCents - items.reduce((sum, item) => sum + item.totalCents, 0);
+function balanceStatus(receipt: Receipt, itemTotal: number, money: (cents: number) => string) {
+  const remaining = receipt.totalCents - itemTotal;
   if (!receipt.payer) return "Choose who paid";
   if (remaining > 0) return money(remaining) + " left to enter";
   if (remaining < 0) return money(-remaining) + " over total";
-  if (!items.length) return "";
+  if (!receipt.items.some(item => !item.deleted)) return "";
   return receiptIssues(receipt).join(" · ") || "Balanced";
 }
 
 export function ReceiptTotal({ receipt }: { receipt: Receipt }) {
   const { money } = useTripMoney();
   const c = usePalette();
-  const status = balanceStatus(receipt, money);
+  const itemTotal = receipt.items.reduce((sum, item) => item.deleted ? sum : sum + item.totalCents, 0);
+  const status = balanceStatus(receipt, itemTotal, money);
   return <View style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 4 }}>
     <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-      <Text style={{ color: c.ink, fontWeight: "600", fontSize: 18 }}>Total</Text>
-      <Text style={{ color: c.ink, fontWeight: "700", fontSize: 22, fontVariant: ["tabular-nums"] }}>{money(receipt.totalCents)}</Text>
+      <Text style={{ color: c.ink, fontWeight: "600", fontSize: 18 }}>Item subtotal</Text>
+      <Text style={{ color: c.ink, fontWeight: "700", fontSize: 22, fontVariant: ["tabular-nums"] }}>{money(itemTotal)}</Text>
     </View>
     <Text accessibilityLiveRegion="polite" style={{ color: c.muted, textAlign: "right", fontSize: 14, display: status ? "flex" : "none" }}>{status}</Text>
   </View>;
@@ -34,13 +34,12 @@ export function ReceiptShares({ receipt, people, profiles }: { receipt: Receipt;
   const { money } = useTripMoney();
   const shares = receiptShares(receipt, people);
   return <ReceiptPaper title="Everyone’s share">
-    {receipt.payer && <Text style={{ color: paperInk }}>Paid by {memberProfile(profiles, receipt.payer).displayName}</Text>}
     <View style={{ borderTopWidth: 1, borderColor: "#ab9f66", borderStyle: "dashed", paddingTop: 8, gap: 8 }}>
       {people.map(person => {
         const profile = memberProfile(profiles, person);
         return <View key={person} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Avatar profile={profile} size={30} />
-          <Text style={{ flex: 1, color: paperInk, fontSize: 15 }}>{profile.displayName}</Text>
+          <Text style={{ flex: 1, color: paperInk, fontSize: 15 }}>{profile.displayName}{person === receipt.payer && <Text style={{ fontSize: 13 }}> (payer)</Text>}</Text>
           <Text style={{ color: paperInk, fontWeight: "700" }}>{money(shares[person])}</Text>
         </View>;
       })}

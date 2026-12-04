@@ -1,3 +1,5 @@
+import { LineIcon } from "./line-icon";
+import { iconHint } from "./icon-hint";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Appearance, Platform,
@@ -79,6 +81,16 @@ export function Action({ children, onPress, disabled, quiet, danger, selected, h
   </Pressable>;
 }
 
+export function AddButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const c = usePalette();
+  return <Pressable {...iconHint(label)} accessibilityRole="button" accessibilityLabel={label}
+    accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
+    style={({ pressed }) => ({ width: 44, height: 44, alignItems: "center", justifyContent: "center",
+      borderRadius: 8, backgroundColor: c.action, opacity: disabled ? .5 : pressed ? .75 : 1 })}>
+    <LineIcon name="plus" color={c.onAction} size={22} />
+  </Pressable>;
+}
+
 export function Field({ label, secret, inlineUnit, ...props }: TextInputProps & { label: string; secret?: boolean; inlineUnit?: string }) {
   const c = usePalette();
   const [visible, setVisible] = useState(false);
@@ -89,7 +101,11 @@ export function Field({ label, secret, inlineUnit, ...props }: TextInputProps & 
         placeholderTextColor={c.muted} selectionColor={c.action}
         style={[s.input, inlineUnit ? { minWidth: 0, minHeight: 38, paddingLeft: 10, paddingRight: 37 } : null, { color: c.ink, borderColor: c.line, backgroundColor: c.paper }]} />
       {inlineUnit && <View pointerEvents="none" style={{ position: "absolute", right: 10 }}><Text style={{ color: c.muted, fontSize: 13 }}>{inlineUnit}</Text></View>}
-      {secret && <Action quiet onPress={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</Action>}
+      {secret && <Pressable accessibilityRole="button" accessibilityLabel={(visible ? "Hide " : "Show ") + label.toLowerCase()}
+        {...iconHint((visible ? "Hide " : "Show ") + label.toLowerCase())} onPress={() => setVisible(!visible)}
+        style={({ pressed }) => ({ width: 44, height: 44, alignItems: "center", justifyContent: "center", opacity: pressed ? .7 : 1 })}>
+        <LineIcon name={visible ? "eyeOff" : "eye"} size={20} color={c.muted} />
+      </Pressable>}
     </View>
   </View>;
 }

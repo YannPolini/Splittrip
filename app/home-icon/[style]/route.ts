@@ -17,7 +17,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sty
   return new Response(`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splittrip</title>
+<title>Home Screen icon · Splittrip</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Splittrip">
 <link rel="manifest" href="/site.webmanifest">
@@ -28,6 +28,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sty
 <h1>Home Screen icon</h1>
 <nav aria-label="Icon color">${choices}</nav>
 <p>In Safari, choose a color, then tap <strong>Share → Add to Home Screen</strong>.</p>
-<p>Already have Splittrip on your Home Screen? Add the new icon first, then remove the old one.</p>
+<p>Replacing an icon? Add the new one before removing the old one.</p>
 </main></body></html>`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

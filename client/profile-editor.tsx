@@ -10,12 +10,11 @@ import { validDisplayName, type AccountProfile } from "@/lib/account-profile";
 import { api, errorMessage } from "./api";
 import { PhotoPicker } from "./photo-picker";
 import { writePreview } from "./preview-profile";
-import { Action, Field, Label, Panel, s, usePalette } from "./ui";
+import { Action, Field, Label, Panel, s } from "./ui";
 
 export function ProfileEditor({ initial, username, onAuthError, onSaved }: {
   initial: AccountProfile; onSaved: (profile: AccountProfile) => void; username?: string; onAuthError?: (error: unknown) => void;
 }) {
-  const c = usePalette();
   const width = useViewportWidth();
   const [choosingPortrait, setChoosingPortrait] = useState(false);
   const [saved, setSaved] = useState(initial);
@@ -63,19 +62,18 @@ export function ProfileEditor({ initial, username, onAuthError, onSaved }: {
       </Pressable>}
     </View>
     <View style={{ padding: 20, gap: 16 }}>
-      <View style={{ alignSelf: "flex-start" }}>
+      <View style={[s.row, { alignItems: "flex-end", gap: 12 }]}>
+        <View style={{ flexGrow: 1, flexBasis: 185, minWidth: 0 }}><Field label="Display name" value={name}
+          onChangeText={value => { clearMessage(); setName(value); }} maxLength={64} editable={!busy} /></View>
         <Action quiet disabled={busy} onPress={() => setChoosingPortrait(true)}>Choose a portrait</Action>
       </View>
       {choosingPortrait && <PortraitPicker value={photo} signedIn={Boolean(username)} onClose={() => setChoosingPortrait(false)}
         onChoose={path => { clearMessage(); setPhoto(path); setChoosingPortrait(false); }} />}
-      <View style={{ gap: 14 }}>
-        <View style={{ width: "100%", maxWidth: 255 }}><Field label="Display name" value={name}
-          onChangeText={value => { clearMessage(); setName(value); }} maxLength={64} editable={!busy} /></View>
-        <View style={[s.row, { justifyContent: "flex-end", paddingTop: 14, borderTopWidth: 1, borderColor: c.line }]}>
-          {dirty && <Action quiet disabled={busy} onPress={() => { setPhoto(saved.photo); setName(saved.displayName); clearMessage(); }}>Discard</Action>}
-          <Action disabled={busy || !dirty || !validDisplayName(name)} onPress={save}>{busy ? "Saving…" : notice || "Save profile"}</Action>
-        </View>
-      </View>
+      {dirty && <View style={[s.row, { justifyContent: "flex-end" }]}>
+        <Action quiet disabled={busy} onPress={() => { setPhoto(saved.photo); setName(saved.displayName); clearMessage(); }}>Discard</Action>
+        <Action disabled={busy || !validDisplayName(name)} onPress={save}>{busy ? "Saving…" : "Save profile"}</Action>
+      </View>}
+      {notice && <Label>{notice}</Label>}
       {error ? <Label alert>{error}</Label> : null}
     </View>
   </Panel>;

@@ -28,8 +28,7 @@ function Identity({ profile, you, caption }: { profile: AccountProfile; you: boo
     <Avatar profile={profile} size={29} />
     <View style={{ flexShrink: 1, minWidth: 0 }}>
       {caption && <Text style={{ color: c.muted, fontSize: 12 }}>{caption}</Text>}
-      <Text style={{ color: c.ink, fontWeight: "600", fontSize: 15 }}>{profile.displayName}</Text>
-      {you && <Text style={{ color: c.muted, fontSize: 12 }}>You</Text>}
+      <Text style={{ color: c.ink, fontWeight: "600", fontSize: 15 }}>{profile.displayName}{you && <Text style={{ color: c.muted, fontSize: 13 }}> (you)</Text>}</Text>
     </View>
   </View>;
 }
@@ -77,7 +76,7 @@ export function SettlementPanel({ summary, currentPerson, people, profiles, paym
           <View style={{ ...row, alignSelf: "flex-start", gap: 2, padding: 3, borderRadius: 9, backgroundColor: c.canvas, borderColor: c.line, borderWidth: 1 }}>
             {["Outstanding", "Payment history"].map((tab, i) => <Pressable key={tab} accessibilityRole="button"
               accessibilityState={{ selected: history === Boolean(i) }} aria-pressed={history === Boolean(i)} onPress={() => setHistory(Boolean(i))}
-              style={{ minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 6, backgroundColor: history === Boolean(i) ? c.ink : "transparent" }}>
+              style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 6, backgroundColor: history === Boolean(i) ? c.ink : "transparent" }}>
               <Text style={{ fontWeight: "600", color: history === Boolean(i) ? c.paper : c.muted }}>{tab}</Text></Pressable>)}
           </View>
           {entries.length > 0 ? <View>
@@ -96,9 +95,9 @@ export function SettlementPanel({ summary, currentPerson, people, profiles, paym
                 {(payment || mine) && <View style={[s.row, { justifyContent: "space-between" }]}>
                   {payment && <Text style={{ color: c.muted, fontSize: 13 }}>{viennaTimestamp(payment.paidAt)}</Text>}
                   {mine && <Pressable accessibilityRole="button" disabled={busy}
-                    accessibilityLabel={payment ? "Delete payment record" : "Record this payment"}
+                    accessibilityLabel={`${payment ? "Delete payment record" : "Record payment"} of ${money(entry.cents)} to ${profile(entry.to).displayName}`}
                     onPress={() => { if (payment) { setFailed(false); setDeleting(payment); } else start(entry.to, entry.cents); }}
-                    style={{ marginStart: "auto", minHeight: 44, paddingHorizontal: 6, justifyContent: "center" }}>
+                    style={{ marginStart: "auto", minWidth: 44, minHeight: 44, alignItems: "center", paddingHorizontal: 6, justifyContent: "center" }}>
                     {payment ? <LineIcon name="trash" color={c.danger} size={18} /> : <Text style={{ color: c.action, fontWeight: "600" }}>Record this payment</Text>}
                   </Pressable>}
                 </View>}

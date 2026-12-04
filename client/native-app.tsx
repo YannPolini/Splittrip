@@ -136,7 +136,9 @@ function TripReceipts({ trip, profiles, receiptId, onOpen, onBack, onNavigate, o
         <Action quiet onPress={() => setEdit(null)}>Cancel</Action><Action danger disabled={Boolean(saving)} onPress={() => void changeReceipt(null)}>Delete receipt</Action></TripDialog>}
       <Panel><Label title>Items</Label>
         {receipt.items.filter(item => !item.deleted).map(item =>
-          <Label key={item.id}>{item.emoji ? item.emoji + " " : ""}{item.english || item.original || "Unnamed item"} · {money(item.totalCents)}</Label>)}
+          <View key={item.id} style={{ flexDirection: "row", alignItems: "baseline", gap: 12 }}>
+            <View style={{ flex: 1 }}><Label>{item.emoji ? item.emoji + " " : ""}{item.english || item.original || "Unnamed item"}</Label></View>
+            <Label>{money(item.totalCents)}</Label></View>)}
         <ReceiptTotal receipt={receipt} />
       </Panel>
       <ReceiptShares receipt={receipt} people={trip.members} profiles={profiles} />
@@ -145,6 +147,15 @@ function TripReceipts({ trip, profiles, receiptId, onOpen, onBack, onNavigate, o
       <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
         {(["Home", "Receipts", "Settle up"] as const).map(tab => <Action key={tab} quiet={section !== tab} selected={section === tab} onPress={() => setSection(tab)}>{tab}</Action>)}
       </View>
+      {section === "Home" && viewer?.user && snapshot && <PersonalBalance person={viewer.user.person} profiles={profiles}
+        summary={summary} onOpen={() => setSection("Settle up")} />}
+      {section !== "Settle up" && <><Label title>{section === "Home" ? "Recent receipts" : "Receipts"}</Label>
+      {!receipts && !error ? <Label>Loading receipts…</Label> : null}
+      {receipts?.length === 0 && <Label muted>No receipts in this trip yet.</Label>}
+      {(section === "Home" ? receipts?.slice(0, 3) : receipts)?.map(entry => <Pressable key={entry.id} accessibilityRole="button" onPress={() => onOpen(entry.id)}
+        style={{ backgroundColor: c.paper, borderColor: c.line, borderWidth: 1, padding: 14, borderRadius: 12 }}><ReceiptRow receipt={entry} profiles={profiles} /></Pressable>)}
+      <View><Action quiet onPress={() => setReload(value => value + 1)}>Refresh receipts</Action></View>
+      </>}
       {section === "Home" && <><Panel>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <View style={{ flex: 1 }}><Label title>Spending by traveller</Label></View>
@@ -163,15 +174,6 @@ function TripReceipts({ trip, profiles, receiptId, onOpen, onBack, onNavigate, o
           <Action quiet onPress={() => setCalculating(false)}>Close</Action>
         </TripDialog>}
       </Panel>{viewer?.showShoppingList && <ShoppingListCard tripId={trip.id} profiles={profiles} currentPerson={viewer?.user?.person ?? null} />}</>}
-      {section === "Home" && viewer?.user && snapshot && <PersonalBalance person={viewer.user.person} profiles={profiles}
-        summary={summary} onOpen={() => setSection("Settle up")} />}
-      {section !== "Settle up" && <><Label title>{section === "Home" ? "Recent receipts" : "Receipts"}</Label>
-      {!receipts && !error ? <Label>Loading receipts…</Label> : null}
-      {receipts?.length === 0 && <Label muted>No receipts in this trip yet.</Label>}
-      {(section === "Home" ? receipts?.slice(0, 3) : receipts)?.map(entry => <Pressable key={entry.id} accessibilityRole="button" onPress={() => onOpen(entry.id)}
-        style={{ backgroundColor: c.paper, borderColor: c.line, borderWidth: 1, padding: 14, borderRadius: 12 }}><ReceiptRow receipt={entry} profiles={profiles} /></Pressable>)}
-      <View><Action quiet onPress={() => setReload(value => value + 1)}>Refresh receipts</Action></View>
-      </>}
       {section === "Settle up" && snapshot && <SettlementPanel summary={summary} profiles={profiles} people={trip.members}
         currentPerson={viewer?.user?.person ?? null} onOpenReceipt={onOpen}
         payments={payments} updatingKey={saving} onRecordPayment={(to, cents, key) => payment("POST", { to, cents }, key ?? "manual")}
