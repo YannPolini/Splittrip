@@ -948,7 +948,7 @@ test("multiple trips keep receipts, shopping, payments, and history isolated", a
   }
 });
 
-test("administrators can add and deactivate accounts without deleting their identity", async () => {
+test("accounts are created through registration and admins can deactivate them", async () => {
   const directory = await mkdtemp(join(tmpdir(), "splittrip-dynamic-accounts-"));
   const databasePath = join(directory, "splittrip.sqlite");
   const port = await freePort();
@@ -962,13 +962,23 @@ test("administrators can add and deactivate accounts without deleting their iden
       body: JSON.stringify({ action: "create", person: "Anna", username: "anna" }),
     });
     const created = await createResponse.json();
-    assert.equal(createResponse.status, 201, JSON.stringify(created));
-    assert.ok(created.accounts.some((account) => account.person === "Anna" && account.mustChangePassword));
+    assert.equal(createResponse.status, 400, JSON.stringify(created));
+    const directoryResponse = await fetch(running.origin + "/api/admin/accounts", { headers: { Cookie: running.cookie } });
+    assert.ok(!(await directoryResponse.json()).accounts.some(account => account.person === "Anna"));
+    const invitation = await fetch(running.origin + "/api/admin/registration", {
+      method: "POST", headers: { Cookie: running.cookie, "content-type": "application/json" },
+      body: JSON.stringify({ label: "Anna", maxUses: 1, expiresAt: Date.now() + 600000 }),
+    });
+    const registration = await fetch(running.origin + "/api/auth/register", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ person: "Anna", username: "anna", password: PERSONAL_PASSWORD, token: (await invitation.json()).token }),
+    });
+    assert.equal(registration.status, 201);
 
     const annaLogin = await fetch(`${running.origin}/api/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ username: "anna", password: INITIAL_PASSWORD }),
+      body: JSON.stringify({ username: "anna", password: PERSONAL_PASSWORD }),
     });
     assert.equal(annaLogin.status, 200);
 
@@ -984,7 +994,7 @@ test("administrators can add and deactivate accounts without deleting their iden
     const rejectedLogin = await fetch(`${running.origin}/api/auth/login`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ username: "anna", password: INITIAL_PASSWORD }),
+      body: JSON.stringify({ username: "anna", password: PERSONAL_PASSWORD }),
     });
     assert.equal(rejectedLogin.status, 401);
 
@@ -1106,11 +1116,10 @@ test("Yara can create and safely restore full snapshots while other accounts are
   }
 });
 
-test("Yara can configure account recovery and reset a forgotten password", async () => {
+test("account recovery only accepts an explicit individual temporary-password reset", async () => {
   const directory = await mkdtemp(join(tmpdir(), "splittrip-account-recovery-"));
   const databasePath = join(directory, "splittrip.sqlite");
   const port = await freePort();
-  const recoveryPassword = "shared-recovery-password-4826";
   const drewPassword = "drew-original-password-4826";
   const drewNextPassword = "drew-recovered-password-4826";
   let running;
@@ -1123,24 +1132,20 @@ test("Yara can configure account recovery and reset a forgotten password", async
     });
     const initialAccounts = await initialAccountsResponse.json();
     assert.equal(initialAccountsResponse.status, 200);
-    assert.equal(initialAccounts.defaultPasswordConfigured, true);
     assert.equal(initialAccounts.accounts.length, 5);
 
-    const shortPasswordResponse = await fetch(`${running.origin}/api/admin/accounts`, {
-      method: "PUT",
-      headers: { Cookie: running.cookie, "content-type": "application/json" },
-      body: JSON.stringify({ password: "short" }),
+    const obsoleteConfig = await fetch(running.origin + "/api/admin/accounts", {
+      method: "PUT", headers: { Cookie: running.cookie, "content-type": "application/json" },
+      body: JSON.stringify({ password: "obsolete-shared-password" }),
     });
-    assert.equal(shortPasswordResponse.status, 400);
-
-    const configuredResponse = await fetch(`${running.origin}/api/admin/accounts`, {
-      method: "PUT",
-      headers: { Cookie: running.cookie, "content-type": "application/json" },
-      body: JSON.stringify({ password: recoveryPassword }),
-    });
-    const configured = await configuredResponse.json();
-    assert.equal(configuredResponse.status, 200);
-    assert.equal(configured.defaultPasswordConfigured, true);
+    assert.equal(obsoleteConfig.status, 405);
+    for (const body of [{ person: "Drew" }, { action: "other", person: "Drew" }]) {
+      const rejected = await fetch(running.origin + "/api/admin/accounts", {
+        method: "POST", headers: { Cookie: running.cookie, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      assert.equal(rejected.status, 400);
+    }
 
     const drewInitialLogin = await fetch(`${running.origin}/api/auth/login`, {
       method: "POST",
@@ -1165,13 +1170,12 @@ test("Yara can configure account recovery and reset a forgotten password", async
     const resetResponse = await fetch(`${running.origin}/api/admin/accounts`, {
       method: "POST",
       headers: { Cookie: running.cookie, "content-type": "application/json" },
-      body: JSON.stringify({ person: "Drew" }),
+      body: JSON.stringify({ action: "reset-temporary", person: "Drew" }),
     });
     const reset = await resetResponse.json();
     assert.equal(resetResponse.status, 200);
-    assert.equal(reset.resetPerson, "Drew");
-    assert.equal(reset.signedOutCurrentUser, false);
-    assert.equal(reset.accounts.find((account) => account.person === "Drew").mustChangePassword, true);
+    const recoveryPassword = reset.temporaryPassword;
+    assert.ok(recoveryPassword);
 
     const revokedSession = await fetch(`${running.origin}/api/auth/me`, {
       headers: { Cookie: drewCookie },
@@ -1206,6 +1210,36 @@ test("Yara can configure account recovery and reset a forgotten password", async
     assert.equal(recovered.user.mustChangePassword, false);
   } finally {
     if (running) await stopApp(running.child);
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("login cooldown follows the account across requests and expires", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "splittrip-login-cooldown-"));
+  const path = join(directory, "app.sqlite");
+  const server = await startApp(await freePort(), path);
+  const login = (username, password, address) => fetch(server.origin + "/api/auth/login", {
+    method: "POST", headers: { "content-type": "application/json", "x-real-ip": address },
+    body: JSON.stringify({ username, password }),
+  });
+  try {
+    for (let i = 1; i <= 4; i++) {
+      assert.equal((await login("Drew", "wrong", "192.0.2.1")).status, 401);
+    }
+    assert.equal((await login("drew", INITIAL_PASSWORD, "192.0.2.2")).status, 200);
+    for (let i = 1; i <= 5; i++) {
+      assert.equal((await login("Drew", "wrong", "192.0.2." + i)).status, i === 5 ? 429 : 401);
+    }
+    const blocked = await login(" DREW ", INITIAL_PASSWORD, "192.0.2.6");
+    assert.equal(blocked.status, 429);
+    assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+    assert.equal((await login("Tess", INITIAL_PASSWORD, "192.0.2.6")).status, 200);
+    const db = new DatabaseSync(path);
+    try { db.exec("UPDATE auth_login_attempts SET blocked_until = unixepoch() - 1 WHERE blocked_until > 0"); }
+    finally { db.close(); }
+    assert.equal((await login("Drew", INITIAL_PASSWORD, "192.0.2.6")).status, 200);
+  } finally {
+    await stopApp(server.child);
     await rm(directory, { recursive: true, force: true });
   }
 });

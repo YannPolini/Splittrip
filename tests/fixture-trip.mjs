@@ -20,7 +20,6 @@ export function createFixtureTrip(path, password) {
     const now = new Date().toISOString();
     db.exec("BEGIN IMMEDIATE");
     db.prepare("UPDATE app_meta SET value = 'complete' WHERE key = 'first_run'").run();
-    db.prepare("INSERT INTO app_meta(key, value) VALUES ('auth_default_password_hash', ?)").run(hash);
     const account = db.prepare("INSERT INTO auth_users(username,person,password_hash,created_at,updated_at,is_admin) VALUES (?,?,?,unixepoch(),unixepoch(),?)");
     for (const [index, person] of travelers.entries()) account.run(person.toLowerCase(), person, hash, Number(index === 0));
     db.prepare("INSERT INTO trips(id,name,created_at,created_by) VALUES ('test-trip','Test trip',?,?)").run(now, travelers[0]);

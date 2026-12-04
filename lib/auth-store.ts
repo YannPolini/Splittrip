@@ -51,8 +51,6 @@ export type AdminAccount = AuthUser & {
   disabled: boolean;
 };
 
-const DEFAULT_PASSWORD_META_KEY = "auth_default_password_hash";
-
 function normalizeUsername(username: string) {
   return username.trim().toLocaleLowerCase("en-US");
 }
@@ -171,16 +169,6 @@ function insertAccount(db: DatabaseSync, person: Person, username: string, encod
   return { user: { username, person, mustChangePassword, isAdmin, disabled: false } satisfies AdminAccount } as const;
 }
 
-export function createAccount(personInput: string, usernameInput: string, db = getDatabase()) {
-  const identity = accountIdentity(personInput, usernameInput);
-  if ("error" in identity) return identity;
-  return accountWrite(db, () => {
-    const recovery = db.prepare("SELECT value FROM app_meta WHERE key = ?").get(DEFAULT_PASSWORD_META_KEY);
-    if (!recovery?.value) return { error: "Set the default password before creating an account." } as const;
-    return insertAccount(db, identity.person, identity.username, String(recovery.value), true);
-  });
-}
-
 export async function registerAccount(personInput: string, usernameInput: string, password: string, token: string | null) {
   const identity = accountIdentity(personInput, usernameInput);
   if ("error" in identity) return identity;
@@ -227,22 +215,6 @@ export function setAccountDisabled(person: Person, disabled: boolean, db = getDa
   });
 }
 
-export function defaultRecoveryPasswordIsConfigured(db = getDatabase()) {
-  const row = db.prepare("SELECT value FROM app_meta WHERE key = ?")
-    .get(DEFAULT_PASSWORD_META_KEY) as { value: string } | undefined;
-  return Boolean(row?.value);
-}
-
-export function setDefaultRecoveryPassword(password: string, db = getDatabase()) {
-  if (password.length < 8 || password.length > 128) {
-    return { error: "Choose a default password between 8 and 128 characters." } as const;
-  }
-  db.prepare(`INSERT INTO app_meta(key, value) VALUES (?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value`)
-    .run(DEFAULT_PASSWORD_META_KEY, passwordHash(password));
-  return { configured: true as const };
-}
-
 export function deleteAccount(person: string, db = getDatabase()) {
   return accountWrite(db, () => {
     const user = findUserByPerson(db, person);
@@ -259,19 +231,6 @@ export function resetTravelerPassword(person: string, db = getDatabase()) {
   const temporaryPassword = randomBytes(15).toString("base64url");
   replaceAccountPassword(db, user, passwordHash(temporaryPassword));
   return { temporaryPassword } as const;
-}
-
-export function resetAccountToDefaultPassword(person: Person, db = getDatabase()) {
-  const defaultPassword = db.prepare("SELECT value FROM app_meta WHERE key = ?")
-    .get(DEFAULT_PASSWORD_META_KEY) as { value: string } | undefined;
-  if (!defaultPassword?.value) {
-    return { error: "Set the default password before resetting an account." } as const;
-  }
-  const user = findUserByPerson(db, person);
-  if (!user) return { error: "Account not found." } as const;
-
-  replaceAccountPassword(db, user, defaultPassword.value);
-  return { user: { ...userFromRow(user), mustChangePassword: true } } as const;
 }
 
 function replaceAccountPassword(db: DatabaseSync, user: AuthUserRow, encoded: string) {
@@ -389,47 +348,34 @@ export async function changeUserPassword(
   } as const;
 }
 
-function attemptKey(username: string, address: string) {
-  return createHash("sha256").update(`${normalizeUsername(username)}\0${address}`).digest("hex");
+function attemptKey(username: string | null) {
+  const identity = username === null ? "first-run" : "user:" + normalizeUsername(username);
+  return createHash("sha256").update(identity).digest("hex");
 }
 
-export function loginRetryAfter(username: string, address: string, db = getDatabase(), now = Date.now()) {
+// Reserve a slot before checking the password so simultaneous requests share the same limit.
+export function reserveLoginAttempt(username: string | null, db = getDatabase(), now = Date.now()) {
   const nowSeconds = Math.floor(now / 1000);
-  const key = attemptKey(username, address);
-  const row = db.prepare(`SELECT failures, first_failure_at, blocked_until
-    FROM auth_login_attempts WHERE attempt_key = ?`).get(key) as
-    | { failures: number; first_failure_at: number; blocked_until: number }
-    | undefined;
-  if (!row) return 0;
-  if (row.blocked_until > nowSeconds) return row.blocked_until - nowSeconds;
-  if (nowSeconds - row.first_failure_at >= LOGIN_WINDOW_SECONDS) {
-    db.prepare("DELETE FROM auth_login_attempts WHERE attempt_key = ?").run(key);
-  }
-  return 0;
+  const key = attemptKey(username);
+  return accountWrite(db, () => {
+    const row = db.prepare(`SELECT failures, first_failure_at, blocked_until
+      FROM auth_login_attempts WHERE attempt_key = ?`).get(key) as
+      { failures: number; first_failure_at: number; blocked_until: number } | undefined;
+    if (row && row.blocked_until > nowSeconds) {
+      return { allowed: false, retryAfter: row.blocked_until - nowSeconds };
+    }
+
+    const active = row && !row.blocked_until && nowSeconds - row.first_failure_at < LOGIN_WINDOW_SECONDS;
+    const attempts = active ? row.failures + 1 : 1;
+    const retryAfter = attempts >= MAX_LOGIN_FAILURES ? LOGIN_LOCKOUT_SECONDS : 0;
+    db.prepare(`INSERT OR REPLACE INTO auth_login_attempts(attempt_key, failures, first_failure_at, blocked_until)
+      VALUES (?, ?, ?, ?)`).run(key, attempts, active ? row.first_failure_at : nowSeconds, retryAfter ? nowSeconds + retryAfter : 0);
+    return { allowed: true, retryAfter };
+  });
 }
 
-export function recordLoginFailure(username: string, address: string, db = getDatabase(), now = Date.now()) {
-  const nowSeconds = Math.floor(now / 1000);
-  const key = attemptKey(username, address);
-  const row = db.prepare(`SELECT failures, first_failure_at, blocked_until
-    FROM auth_login_attempts WHERE attempt_key = ?`).get(key) as
-    | { failures: number; first_failure_at: number; blocked_until: number }
-    | undefined;
-  const stillInWindow = row && nowSeconds - row.first_failure_at < LOGIN_WINDOW_SECONDS;
-  const failures = stillInWindow ? row.failures + 1 : 1;
-  const firstFailureAt = stillInWindow ? row.first_failure_at : nowSeconds;
-  const blockedUntil = failures >= MAX_LOGIN_FAILURES ? nowSeconds + LOGIN_LOCKOUT_SECONDS : 0;
-  db.prepare(`INSERT INTO auth_login_attempts(attempt_key, failures, first_failure_at, blocked_until)
-    VALUES (?, ?, ?, ?)
-    ON CONFLICT(attempt_key) DO UPDATE SET
-      failures = excluded.failures,
-      first_failure_at = excluded.first_failure_at,
-      blocked_until = excluded.blocked_until`).run(key, failures, firstFailureAt, blockedUntil);
-  return blockedUntil ? LOGIN_LOCKOUT_SECONDS : 0;
-}
-
-export function clearLoginFailures(username: string, address: string, db = getDatabase()) {
-  db.prepare("DELETE FROM auth_login_attempts WHERE attempt_key = ?").run(attemptKey(username, address));
+export function clearLoginFailures(username: string | null, db = getDatabase()) {
+  db.prepare("DELETE FROM auth_login_attempts WHERE attempt_key = ?").run(attemptKey(username));
 }
 
 export { SESSION_LIFETIME_SECONDS };

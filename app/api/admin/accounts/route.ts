@@ -3,14 +3,10 @@ import { accountDirectory } from "@/lib/server/account-directory";
 import { getDatabase } from "@/lib/database";
 import { authenticatedPerson, authenticationIsDisabled } from "@/lib/auth";
 import {
-  defaultRecoveryPasswordIsConfigured,
-  createAccount,
   resetTravelerPassword,
   deleteAccount,
   listAdminAccounts,
-  resetAccountToDefaultPassword,
   setAccountDisabled,
-  setDefaultRecoveryPassword,
 } from "@/lib/auth-store";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +26,6 @@ function adminDenied(request: Request) {
 
 function accountState() {
   return {
-    defaultPasswordConfigured: defaultRecoveryPasswordIsConfigured(),
     accounts: listAdminAccounts(),
   };
 }
@@ -43,60 +38,15 @@ export async function GET(request: Request) {
   return Response.json({ ...state, profiles }, { headers: jsonHeaders });
 }
 
-export async function PUT(request: Request) {
-  const denied = adminDenied(request);
-  if (denied) return denied;
-  try {
-    const body = await request.json() as { password?: unknown };
-    const result = setDefaultRecoveryPassword(
-      typeof body.password === "string" ? body.password : "",
-    );
-    if ("error" in result) {
-      return Response.json(result, { status: 400, headers: jsonHeaders });
-    }
-    return Response.json(accountState(), { headers: jsonHeaders });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to set the default password.";
-    return Response.json({ error: message }, { status: 500, headers: jsonHeaders });
-  }
-}
-
 export async function POST(request: Request) {
   const denied = adminDenied(request);
   if (denied) return denied;
-  try {
-    const body = await request.json() as { action?: unknown; person?: unknown; username?: unknown };
-    if (body.action === "create") {
-      const result = createAccount(
-        typeof body.person === "string" ? body.person : "",
-        typeof body.username === "string" ? body.username : "",
-      );
-      if ("error" in result) return Response.json(result, { status: 400, headers: jsonHeaders });
-      return Response.json({ ...accountState(), createdPerson: result.user.person }, { status: 201, headers: jsonHeaders });
-    }
-    if (typeof body.person !== "string") {
-      return Response.json({ error: "Select a valid account." }, { status: 400, headers: jsonHeaders });
-    }
-    if (body.action === "reset-temporary") {
-      const result = resetTravelerPassword(body.person);
-      return Response.json(result, { status: "error" in result ? 400 : 200, headers: jsonHeaders });
-    }
-    const result = resetAccountToDefaultPassword(body.person);
-    if ("error" in result) {
-      return Response.json(result, { status: 400, headers: jsonHeaders });
-    }
-    return Response.json(
-      {
-        ...accountState(),
-        resetPerson: result.user.person,
-        signedOutCurrentUser: authenticatedPerson(request) === result.user.person,
-      },
-      { headers: jsonHeaders },
-    );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to reset the account.";
-    return Response.json({ error: message }, { status: 500, headers: jsonHeaders });
+  const body = await request.json().catch(() => null);
+  if (body?.action !== "reset-temporary" || typeof body.person !== "string") {
+    return Response.json({ error: "Select a traveler to generate a temporary password." }, { status: 400, headers: jsonHeaders });
   }
+  const result = resetTravelerPassword(body.person);
+  return Response.json(result, { status: "error" in result ? 400 : 200, headers: jsonHeaders });
 }
 
 export async function DELETE(request: Request) {

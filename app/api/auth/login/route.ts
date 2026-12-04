@@ -9,23 +9,22 @@ import {
 import {
   clearLoginFailures,
   createAuthSession,
-  loginRetryAfter,
+  reserveLoginAttempt,
   setupAdministrator,
-  recordLoginFailure,
   verifyUserPassword,
 } from "@/lib/auth-store";
-
-function clientAddress(request: NextRequest) {
-  return request.headers.get("cf-connecting-ip")?.trim() ||
-    request.headers.get("x-real-ip")?.trim() ||
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
-}
 
 function noStoreJson(body: object, init?: ResponseInit) {
   const response = NextResponse.json(body, init);
   response.headers.set("Cache-Control", "no-store");
   return response;
+}
+
+function tooManyAttempts(seconds: number) {
+  return noStoreJson(
+    { error: `Too many attempts. Try again in ${Math.ceil(seconds / 60)} min.` },
+    { status: 429, headers: { "Retry-After": String(seconds) } },
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -44,25 +43,17 @@ export async function POST(request: NextRequest) {
 
   const username = typeof body.username === "string" ? body.username.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const address = clientAddress(request);
   const setup = body.action === "setup";
-  const attempt = setup ? ":first-run" : username;
-  const retryAfter = loginRetryAfter(attempt, address);
-  if (retryAfter > 0) {
-    const response = noStoreJson(
-      { error: `Too many attempts. Try again in ${Math.ceil(retryAfter / 60)} minutes.` },
-      { status: 429 },
-    );
-    response.headers.set("Retry-After", String(retryAfter));
-    return response;
-  }
+  const attempt = setup ? null : username;
+  const { allowed, retryAfter } = reserveLoginAttempt(attempt);
+  if (!allowed) return tooManyAttempts(retryAfter);
 
   let user;
   try {
     if (setup) {
       const result = setupAdministrator(username, password, typeof body.setupKey === "string" ? body.setupKey : "");
       if ("error" in result) {
-        recordLoginFailure(attempt, address);
+        if (retryAfter) return tooManyAttempts(retryAfter);
         return noStoreJson({ error: result.error }, { status: 400 });
       }
       user = result.user;
@@ -74,16 +65,11 @@ export async function POST(request: NextRequest) {
     );
   }
   if (!user) {
-    const blockedFor = recordLoginFailure(username, address);
-    const response = noStoreJson(
-      { error: blockedFor ? "Too many attempts. Try again in 5 minutes." : "The name or password is not correct." },
-      { status: blockedFor ? 429 : 401 },
-    );
-    if (blockedFor) response.headers.set("Retry-After", String(blockedFor));
-    return response;
+    if (retryAfter) return tooManyAttempts(retryAfter);
+    return noStoreJson({ error: "The name or password is not correct." }, { status: 401 });
   }
 
-  clearLoginFailures(attempt, address);
+  clearLoginFailures(attempt);
   const token = createAuthSession(user);
   const next = safeReturnPath(body.next);
   const redirectTo = user.mustChangePassword
